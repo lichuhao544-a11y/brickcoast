@@ -48,7 +48,7 @@ function releaseCell(cell){
   if(span){removeItem(spans,span);cell.group.add(span.deck,span.barrier)}
   cell.group.traverse(o=>{
     if(o.isInstancedMesh)o.dispose()
-    if(o.material&&o.material!==matte&&o.material!==asphalt&&o.material!==litMat)o.material.dispose()
+    if(o.material&&o.material!==matte&&o.material!==asphalt&&o.material!==litMat&&o.material!==groundMat&&o.material!==paintMat)o.material.dispose()
   })
   for(let l of lights.slice())if(l.zone===cell.id)removeItem(lights,l)
   scene.remove(cell.group);fringe.delete(cell.id)

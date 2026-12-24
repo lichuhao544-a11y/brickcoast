@@ -1,4 +1,4 @@
-// The shoreline grid also cuts the playable inlets. Foam and ripples are GPU animated.
+// The shoreline grid also cuts the playable inlets. Foam, shallows and Fresnel reflection are GPU animated.
 const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  uniforms:{time:{value:0},dark:{value:0}},
  vertexShader:`varying vec3 v;
@@ -6,11 +6,37 @@ const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  fragmentShader:`varying vec3 v;uniform float time,dark;
  void main(){
  vec2 p=v.xz;
- float a=sin(p.y*2.+time+.4*sin(p.x*1.1))+sin(p.x*1.6-p.y+time*.6)+sin(p.y*3.45+time*1.12);
- float far=smoothstep(8.,460.,distance(cameraPosition,v));
- vec3 c=mix(vec3(.055,.798,.836),vec3(.07,.41,.774),far);
- c+=.049*a+smoothstep(2.51,2.89,a)*.59;
- gl_FragColor=vec4(mix(c,c*vec3(.22,.23,.34),dark),1.);
+ float w1=sin(p.y*.58+p.x*.18+time*1.35);
+ float w2=sin(p.x*.48-p.y*.32+time*.95);
+ float w3=sin(p.y*1.35-p.x*.74+time*1.85);
+ vec3 N=normalize(vec3((w2*.26-w3*.16)*.10,1.,(w1*.30+w3*.20)*.10));
+ vec3 V=normalize(cameraPosition-v);
+ vec3 L=normalize(vec3(.56,.58,.44));
+ float ndv=1.-max(dot(N,V),0.);
+ float fresnel=ndv*ndv*ndv;
+ float inletX=158.-abs(p.x),inletZ=90.-abs(p.y-327.5);
+ float inletEdge=max(0.,min(inletX,inletZ));
+ float inInlet=step(0.,inletX)*step(0.,inletZ);
+ float octDist=max(max(abs(p.x),abs(p.y))-620.,(abs(p.x)+abs(p.y)-1060.)*.707);
+ float coastEdge=mix(max(0.,octDist),inletEdge,inInlet);
+ float shallow=1.-smoothstep(0.,42.,coastEdge);
+ float far=smoothstep(24.,520.,distance(cameraPosition,v));
+ vec3 deepDay=mix(vec3(.02,.55,.83),vec3(.03,.32,.74),far);
+ vec3 shallowDay=vec3(.06,.88,.84);
+ vec3 base=mix(deepDay,shallowDay,shallow*.88);
+ vec3 skyRef=mix(vec3(.54,.84,1.),vec3(.09,.13,.28),dark);
+ vec3 col=mix(base,mix(base*vec3(.14,.21,.38),vec3(.03,.09,.22),.42),dark);
+ col=mix(col,skyRef,fresnel*(dark>.5?.44:.48));
+ vec3 H=normalize(L+V);
+ float ndh=max(dot(N,H),0.);
+ float spec=pow(ndh,64.)*(1.-dark*.72);
+ float crest=smoothstep(1.65,2.55,w1+w2+w3)*.28*(1.-dark*.52);
+ float foamWave=sin(coastEdge*.72-time*2.5+w2*1.4);
+ float foam=smoothstep(7.8,1.2,coastEdge)*smoothstep(.08,.68,foamWave)*(.72-.36*dark);
+ float gx=clamp(1.-abs(p.x)*.014,0.,1.),gy=clamp(1.-abs(p.y-327.)*.007,0.,1.);
+ float harborGlow=dark*gx*gx*gy*(.30+.22*sin(p.y*.9+time*2.2+w3*2.4));
+ col+=vec3(1.,.95,.80)*spec*1.35+vec3(.82,.98,1.)*(crest+foam)+vec3(1.,.64,.24)*harborGlow;
+ gl_FragColor=vec4(col,1.);
  }`
 }))
 sea.rotation.x=-Math.PI/2;sea.position.y=-4.1;scene.add(sea)
@@ -20,10 +46,6 @@ function island(){
     let c=z< -310&&Math.abs(x)<365?choice([0xe4f4ff,0xf3f9ff,0xd7edff]):choice([0x8bbb4a,0x9bc552,0xa6cc58,0x91c255])
     block(x,-.623,z,20,1.04,20,c,0,0,0,'ground')
     block(x,-4,z,19.99,6,19.99,choice([0xc49a79,0xdba77c,0x928383]),0,0,0,'ground')
-  }
-  for(let i=0;i<230;i++){
-    const x=rnd()*315-158,z=243+rnd()*168
-    block(x,-4.043,z,.71+rnd()*3,.09,.26,0x9ef8f4,0,0,0,'light')
   }
   for(let i=0;i<36;i++){
     const x=rnd()*1700-850,z=rnd()*1500-750,y=123+rnd()*106

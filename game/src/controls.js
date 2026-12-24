@@ -5,8 +5,8 @@ function board(name){
   selected=menu==='garage'?save.vehicle:0
   if(menu==='jobs'||menu==='races'){
     entries=[...(menu==='jobs'?jobs:races)]
-    if(menu==='jobs'&&frontierAt(p))entries.push(frontierAt(p).order)
-    entries.sort((a,b)=>dist(p,a.from||a.path[0])-dist(p,b.from||b.path[0]))
+    if(menu==='jobs'&&frontierAt(actor()))entries.push(frontierAt(actor()).order)
+    entries.sort((a,b)=>dist(actor(),a.from||a.path[0])-dist(actor(),b.from||b.path[0]))
   }
 }
 function restartAt(startNode,next){
@@ -28,14 +28,14 @@ function enter(){
   if(queued)return start(queued.job,queued.race)
   board('jobs')
   const near=entries[0]
-  if(dist(near.from,p)<12&&!carPark)start(near)
+  if(dist(near.from,actor())<12)start(near)
 }
 function command(code){
   if(shot)return
   if(code==='Escape'){menu=menu?'':'pause';return}
   if(code==='Enter')return enter()
   if(code==='KeyR'&&menu==='result')return replay(result)
-  if(code==='KeyM'){hoverPin=null;return board('map')}
+  if(code==='KeyM'){hoverPin=null;if(typeof resetMapView==='function')resetMapView();return board('map')}
   if(code==='KeyJ')return board('jobs')
   if(code==='KeyT')return board('races')
   if(code==='KeyY'&&!active){entries=[...races];selected=dailyRace;menu='races';return}
@@ -57,12 +57,16 @@ function command(code){
     tell('Back on track')
   }
   if(code==='KeyF'&&streamEnabled&&!active)setDestination(nearWorld()?depot:fringe.get(chunkKey(0,0)).mid)
-  if(code==='KeyN')changeLight(!night)
+  if(code==='KeyN')changeLight(!night,true)
   if(code==='KeyX'){queued=null;active=null;focus=0;route=[];tell('Free drive')}
 }
-function changeLight(toNight){
-  if(toNight&&[...sites,...frontierSites()].some(e=>!save.lit[e.district]&&[actor(),p].some(q=>project(q,e).d<11&&project(q,e).t>.01&&project(q,e).t<.99)))return
+function changeLight(toNight,manual=false){
+  if(toNight&&[...sites,...frontierSites()].some(e=>!save.lit[e.district]&&[actor(),p].some(q=>project(q,e).d<11&&project(q,e).t>.01&&project(q,e).t<.99))){
+    if(manual)tell('Leave dark bridge before switching to night')
+    return
+  }
   night=toNight;phase=night?242:0;navigate()
+  if(manual)tell(night?'NIGHT   /   Headlights on':'DAYLIGHT')
 }
 addEventListener('keydown',e=>{
   if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.code))e.preventDefault()
@@ -72,10 +76,19 @@ addEventListener('pointerdown',e=>{
   const {x,y}=screenPoint(e)
   const b=clicks.find(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)
   if(b){b.action();return}
-  if(menu==='map')return mapClick(x,y)
+  if(menu==='map'){
+    if(x<=W-390)mapDrag={x,y,panX:mapPanX,panZ:mapPanZ,moved:false}
+    return
+  }
   if(!menu)distanceView=e.clientX+1
 })
-addEventListener('pointerup',()=>{distanceView=0})
+addEventListener('pointerup',e=>{
+  if(menu==='map'&&mapDrag){
+    const d=mapDrag;mapDrag=null
+    if(!d.moved){const {x,y}=screenPoint(e);mapClick(x,y)}
+  }
+  distanceView=0
+})
 addEventListener('pointermove',e=>{
   if(distanceView&&!menu&&!shot)look-=e.movementX*.005
 })

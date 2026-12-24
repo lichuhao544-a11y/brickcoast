@@ -1,5 +1,6 @@
 // Street lighting follows delivery progress. Instanced halos avoid a light per lamp.
 const halos=[],streetSystems=[],dust=[],gate=new T.Group()
+let beaconSweep=null
 function gradientTexture(stops){
   const a=document.createElement('canvas')
   a.width=a.height=128
@@ -17,7 +18,7 @@ function shadowStamp(w,l){
   scene.add(shadow)
   return shadow
 }
-const carShade=shadowStamp(4.86,7.8),footShade=shadowStamp(2.2,1.64),marshalShade=shadowStamp(2.36,1.78)
+const carShade=shadowStamp(4.86,7.8),footShade=shadowStamp(1.32,1.06),marshalShade=shadowStamp(1.32,1.06)
 function glow(parent,x,y,z,color,size,opacity){
   const sp=new T.Sprite(new T.SpriteMaterial({map:haze,color,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false}))
   sp.position.set(x,y,z);sp.scale.setScalar(size)
@@ -71,6 +72,21 @@ function installLights(){
   for(const [x,y,z,r] of [[148,47,199,26],[-47,33,197,21],[-47,55,190,12],[83,34,190,19]]){
     const l=glow(scene,x,y,z,0xffb244,r,.82);l.userData.lit=true;halos.push(l)
   }
+  beaconSweep=new T.Group()
+  beaconSweep.position.set(148,47.5,193)
+  const bcv=document.createElement('canvas');bcv.width=64;bcv.height=128
+  const bg=bcv.getContext('2d'),bgrad=bg.createLinearGradient(0,0,0,128)
+  bgrad.addColorStop(0,'rgba(255,238,176,.72)');bgrad.addColorStop(.28,'rgba(255,216,130,.28)');bgrad.addColorStop(.72,'rgba(255,204,110,.06)');bgrad.addColorStop(1,'rgba(255,200,100,0)')
+  bg.fillStyle=bgrad;bg.fillRect(0,0,64,128)
+  const beamTex=new T.CanvasTexture(bcv)
+  const beamGeo=new T.ConeGeometry(9.5,72,14,1,true)
+  const beamMat=new T.MeshBasicMaterial({map:beamTex,transparent:true,opacity:.48,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
+  for(let s of [-1,1]){
+    const cone=new T.Mesh(beamGeo,beamMat)
+    cone.rotation.z=s*(Math.PI/2-.14);cone.position.x=-s*36;cone.position.y=-5.1
+    beaconSweep.add(cone)
+  }
+  scene.add(beaconSweep)
   for(let j=0;j<18;j++){
     const m=new T.Mesh(tile,new T.MeshBasicMaterial({transparent:true,color:0xf4eee6,depthWrite:false}))
     dust.push(m);scene.add(m)
@@ -96,7 +112,15 @@ function animateLights(){
   for(const {id,pools,embers} of streetSystems)pools.visible=embers.visible=!!(night&&save.lit[id])
   for(const light of halos){
     if(light.userData.lit)light.visible=!!(night&&save.lit[0])
-    else light.material.opacity=held.has('KeyS')?.89:night?.72:.36
+    else{
+      const braking=held.has('KeyS')&&!carPark
+      light.visible=night||braking
+      light.material.opacity=braking?.89:night?.72:0
+    }
+  }
+  if(beaconSweep){
+    beaconSweep.visible=!!(night&&save.lit[0])
+    beaconSweep.rotation.y=clock*.42+1.25
   }
   gate.visible=!!active
   if(active){
@@ -107,12 +131,12 @@ function animateLights(){
   for(let i=0;i<dust.length;i++){
     const m=dust[i]
     const f=(i/18+clock*1.39)%1
-    m.visible=!!(p.drifting||p.boost)
+    m.visible=!!(p.drifting||p.boost||nitroOn)
     if(!m.visible)continue
     const side=(i%2?1:-1)*(1+f*.51),rear=1.65+f*(shot?3.09:6.9)
     m.position.set(p.x+side*Math.cos(p.yaw)+rear*Math.sin(p.yaw),heightAt(onRoad(p))+.25+f*.62,p.z-side*Math.sin(p.yaw)+rear*Math.cos(p.yaw))
     m.rotation.y=i*.72;m.scale.setScalar(.18+f*.54)
     m.material.opacity=(1-f)*(shot?.21:.42)
-    m.material.color.setHex(p.boost?0x55eeff:0xfff4f2)
+    m.material.color.setHex((p.boost||nitroOn)?0x55eeff:0xfff4f2)
   }
 }

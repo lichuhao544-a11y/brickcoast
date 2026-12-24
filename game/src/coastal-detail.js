@@ -20,15 +20,27 @@ function headlands(){
     let x=j*(151+rnd()*7),z=248+rnd()*158
     block(x,-2.89,z,rnd()*6+4,3+rnd()*3,3+rnd()*6,choice([0xc6a38a,0xbc8b69,0xb9a09b]))
   }
-  // A distant stepped massif outside the drivable road.
+  // A distant stepped massif outside the drivable road, with snow-capped summits.
   for(let i=0;i<13;i++){
     const x=-519+i*39
-    let height=70+Math.sin(i*.61)*20+Math.cos(i*2.55)*11
+    let height=74+Math.sin(i*.61)*22+Math.cos(i*2.55)*12
     for(let k=0;k<5;k++){
       let y=height-k*14
-      block(x,y-10,-676+k*9,40,21,38,[0x7caa60,0x728391,0x738198,0x9090a1,0x588464][k])
+      const c=k===0&&height>84?0xf4f9ff:[0x7caa60,0x728391,0x738198,0x9090a1,0x588464][k]
+      block(x,y-10,-676+k*9,40,21,38,c)
     }
     for(let j=0;j<4;j++)tree(x+9*j-18,-671,1.98,1,height)
+  }
+  // Harbourside bollards, stone coping and colourful pier banners for mid-ground depth.
+  for(let i=-5;i<=5;i++){
+    const x=i*24
+    if(Math.abs(x)<16)continue
+    block(x,.65,238.5,.75,1.25,.75,0x2b3c54)
+    block(x,1.34,238.5,.95,.22,.95,0xffcb38)
+    if(i%2===0){
+      block(x,2.6,238.5,.18,2.8,.18,0xfff2d6)
+      block(x+1.1,3.55,238.5,2.1,.85,.12,i%4===0?0xff5b54:0x45efe8)
+    }
   }
   // Square blossoms and green leaves along the starting straight.
   for(let i=0;i<83;i++){

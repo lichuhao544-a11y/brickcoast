@@ -11,10 +11,11 @@ Serve **game/** with any static HTTP server, for example `python -m http.server 
 | Input | Action |
 | --- | --- |
 | WASD / arrows | Accelerate, reverse and steer or walk |
+| Shift | Nitro boost (car) or sprint on foot (recharges on release) |
 | Space + steer | Drift and release for a boost |
 | E / B | Get out or return within 5 m / build at a marked gap |
 | J / T | Browse timed deliveries / checkpoint races |
-| M | Map, hover a landmark or click to route |
+| M | Map, drag to pan, scroll to zoom, click to route |
 | G | Garage, left/right to browse, Enter to drive |
 | F | Set GPS for the east causeway or the trip back |
 | Y | Show today's seeded race |

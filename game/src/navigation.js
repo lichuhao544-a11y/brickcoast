@@ -38,10 +38,21 @@ function travel(from,to,mode='now',gate=null){
 }
 function guide(p,to){
   const hit=onRoad(p)
-  if(!hit)return travel(closest(p,nodes),to).path
-  const options=[hit.e.a,hit.e.b].map(n=>{
-    let route=travel(n,to)
-    return {cost:route.seconds+dist(p,n)/spec().speed,path:route.path}
-  })
-  return options.sort((a,b)=>a.cost-b.cost)[0].path
+  let path
+  if(!hit)path=travel(closest(p,nodes),to).path
+  else{
+    const options=[hit.e.a,hit.e.b].map(n=>{
+      let route=travel(n,to)
+      return {cost:route.seconds+dist(p,n)/spec().speed,path:route.path}
+    })
+    path=options.sort((a,b)=>a.cost-b.cost)[0].path
+  }
+  while(path.length>1){
+    const a=path[0],b=path[1],len=dist(a,b)
+    if(len<.01){path.shift();continue}
+    const proj=((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/(len*len)
+    if(proj>0&&dist(p,between(a,b,clamp(proj,0,1)))<14||dist(p,a)<4.5)path.shift()
+    else break
+  }
+  return path
 }

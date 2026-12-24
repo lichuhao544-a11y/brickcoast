@@ -11,6 +11,37 @@ const fleet=[
 ]
 const showRoom=new T.Scene(),showCam=new T.PerspectiveCamera(39,1,.1,80)
 const collection=[]
+function finishMaterial(mat,hex){
+  const key=mat.name
+  let out=mat
+  if(key==='Pearl'){
+    out=new T.MeshPhysicalMaterial({
+      name:key,color:hex!==undefined?hex:mat.color.clone(),
+      roughness:.17,metalness:.08,clearcoat:.86,clearcoatRoughness:.10,envMap:dayEnv,envMapIntensity:1.1
+    })
+  }else if(key==='Signal'||key==='Tangerine'){
+    const col=new T.Color(hex!==undefined?hex:mat.color)
+    col.multiplyScalar(.66)
+    out=new T.MeshPhysicalMaterial({
+      name:key,color:col,
+      roughness:.22,metalness:.05,clearcoat:.68,clearcoatRoughness:.14,envMap:dayEnv,envMapIntensity:.72
+    })
+  }else if(key==='Marine'){
+    const col=mat.color.clone().multiplyScalar(.48)
+    out=new T.MeshPhysicalMaterial({
+      name:key,color:col,
+      roughness:.05,metalness:.26,clearcoat:1,clearcoatRoughness:.03,envMap:dayEnv,envMapIntensity:1.45
+    })
+  }else if(key==='Alloy'){
+    out=mat.clone();out.roughness=.18;out.metalness=.86;out.envMap=dayEnv;out.envMapIntensity=1.4
+  }else if(key==='Graphite'){
+    out=mat.clone();out.roughness=.36;out.metalness=.18;out.envMap=dayEnv;out.envMapIntensity=.75
+  }else if(key==='Rubber'){
+    out=mat.clone();out.roughness=.84;out.metalness=.02
+  }
+  if(out.envMap)envMaterials.push(out)
+  return out
+}
 function prepareGarage(models){
   for(const v of fleet){
     const copy=chassis(models[v.model].clone())
@@ -18,30 +49,41 @@ function prepareGarage(models){
     copy.traverse(m=>{
       if(!m.isMesh)return
       const key=m.material.name
-      if(key!=='Signal'&&key!=='Pearl')return
       if(!palette.has(key)){
-        const mat=m.material.clone()
-        mat.color.setHex(key==='Pearl'?v.color:v.trim)
-        palette.set(key,mat)
+        const hex=key==='Pearl'?v.color:key==='Signal'?v.trim:undefined
+        palette.set(key,finishMaterial(m.material,hex))
       }
       m.material=palette.get(key)
     })
     collection.push(copy)
   }
-  showRoom.background=new T.Color(0x243450)
-  const soft=new T.DirectionalLight(0xffe9ca,3.24);soft.position.set(5,9,-3)
-  const rim=new T.DirectionalLight(0x77ceff,2.76);rim.position.set(-3,4,5)
-  showRoom.add(soft,rim,new T.HemisphereLight(0xddebff,0x9eb1fd,1.3))
-  for(const [y,h,r,col] of [[-.41,.6,4.92,0x131e36],[-.147,.053,4.91,0x72ffda],[-.068,.123,4.91,0x43516c]]){
-    const stage=new T.Mesh(new T.CylinderGeometry(r,r,h,64),new T.MeshStandardMaterial({color:col}))
+  showRoom.background=new T.Color(0x16233a)
+  showRoom.environment=dayEnv
+  const soft=new T.DirectionalLight(0xffe9ca,2.2);soft.position.set(5,9,-3)
+  const rim=new T.DirectionalLight(0x77ceff,1.55);rim.position.set(-4,5,5)
+  showRoom.add(soft,rim,new T.HemisphereLight(0xddebff,0x6e82b4,.9))
+  for(const [y,h,r,col] of [[-.41,.6,4.92,0x101a30],[-.147,.053,4.91,0x55e6c8],[-.068,.123,4.91,0x27354c]]){
+    const stage=new T.Mesh(new T.CylinderGeometry(r,r,h,64),new T.MeshStandardMaterial({color:col,roughness:.44,metalness:.20}))
     stage.position.y=y;showRoom.add(stage)
   }
+  const scv=document.createElement('canvas');scv.width=256;scv.height=256
+  const sg=scv.getContext('2d')
+  sg.save();sg.translate(128,128);sg.scale(.78,1)
+  const sgrad=sg.createRadialGradient(0,0,18,0,0,118)
+  sgrad.addColorStop(0,'rgba(4,8,18,.84)');sgrad.addColorStop(.58,'rgba(6,12,24,.52)');sgrad.addColorStop(1,'rgba(6,12,24,0)')
+  sg.fillStyle=sgrad;sg.fillRect(-160,-160,320,320);sg.restore()
+  const padPivot=new T.Group()
+  const padShadow=new T.Mesh(new T.PlaneGeometry(3.6,6.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(scv),transparent:true,depthWrite:false}))
+  padShadow.rotation.x=-Math.PI/2;padShadow.position.y=.003
+  padPivot.add(padShadow)
+  showRoom.userData.shadow=padPivot;showRoom.add(padPivot)
   equip(save.vehicle)
 }
 function equip(i){
   if(car)scene.remove(car)
   car=collection[i];scene.add(car);save.vehicle=i
   for(let lamp of lamps)car.add(lamp,lamp.target)
+  if(typeof headBeams!=='undefined')for(let beam of headBeams)car.add(beam)
 }
 function unlocked(v){
   return count(save.stars)>=v.stars&&(!v.contracts||districts.some((d,i)=>stamps(i)>=v.contracts))
@@ -53,7 +95,9 @@ function chooseCar(){
 function garage(){
   const v=fleet[selected],item=collection[selected]
   showRoom.add(item)
-  item.position.set(0,0,0);item.rotation.set(0,Math.sin(performance.now()/3200)*1.1+.15,0)
+  const rotY=Math.sin(performance.now()/3200)*1.1+.15
+  item.position.set(0,0,0);item.rotation.set(0,rotY,0)
+  if(showRoom.userData.shadow)showRoom.userData.shadow.rotation.y=rotY
   item.wheels.forEach(w=>w.rotation.set(0,0,0))
   showCam.aspect=innerWidth/innerHeight;showCam.position.set(6,3,-7);showCam.lookAt(0,1,0)
   showCam.setViewOffset(innerWidth,innerHeight,-innerWidth*.148,0,innerWidth,innerHeight)

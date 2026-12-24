@@ -58,14 +58,26 @@ function garden(x,z,r,style){
     if(i%3===0)block(u,.62,v,.341,.427,.33,choice([0xffb20c,0xf74629,0xffe9b4,0xff6594]),0,0,0,'detail')
   }
 }
+const millRotors=[]
 function windmill(x,z,h){
   block(x,h/2,z,3,h,3,0xfff2d7)
+  block(x,h*.12,z,4.2,h*.24,4.2,0xc59a7d)
+  const hub=new T.Group()
+  hub.position.set(x,h,z+2.15)
+  const bladeMat=new T.MeshStandardMaterial({color:0xfff9ed,roughness:.45,metalness:.05})
+  const capMat=new T.MeshStandardMaterial({color:0xe44322,roughness:.32,metalness:.08})
   for(let j=0;j<3;j++){
     const a=j*Math.PI*2/3+.26
-    block(x+Math.sin(a)*h*.34,h+Math.cos(a)*h*.34,z+2,1.75,h*.68,1.14,0xfff9ed,0,0,-a)
+    const b=new T.Mesh(tile,bladeMat)
+    b.position.set(Math.sin(a)*h*.32,Math.cos(a)*h*.32,0)
+    b.scale.set(1.72,h*.66,.95);b.rotation.z=-a
+    b.castShadow=b.receiveShadow=true;hub.add(b)
   }
-  block(x,h,z+2.4,3,3,2,0xe44322)
-  obstacle(x,z,3,3)
+  const cap=new T.Mesh(tile,capMat)
+  cap.position.set(0,0,.35);cap.scale.set(2.8,2.8,1.8)
+  cap.castShadow=true;hub.add(cap)
+  scene.add(hub);millRotors.push(hub)
+  obstacle(x,z,3.4,3.4)
 }
 function harbourArt(){
   island()

@@ -72,11 +72,20 @@ function speedometer(){
   circle(x,y,84,'#081426dc')
   for(let j=0;j<50;j++){
     const a=2.49+j*.091
-    line([[x+Math.cos(a)*67,y+Math.sin(a)*67],[x+Math.cos(a)*76,y+Math.sin(a)*76]],j<Math.abs(p.speed)/spec().speed*42?p.boost?cyan:lime:'#566774',4)
+    line([[x+Math.cos(a)*67,y+Math.sin(a)*67],[x+Math.cos(a)*76,y+Math.sin(a)*76]],j<Math.abs(p.speed)/spec().speed*42?(p.boost||nitroOn)?cyan:lime:'#566774',4)
   }
   label(Math.round(Math.abs(p.speed)*3.6),x,y-3,54,white,900,'center',true)
   label(p.speed<0?'REV':'KM/H',x,y+30,14,muted,800,'center')
-  label(p.boost?'BOOST':p.drifting?'DRIFT':spec().name.toUpperCase(),x,y+58,13,p.boost?cyan:lime,900,'center')
+  label(nitroOn?'NITRO':p.boost?'BOOST':p.drifting?'DRIFT':spec().name.toUpperCase(),x,y+58,13,(p.boost||nitroOn)?cyan:lime,900,'center')
+  if(!shot)energyGauge(W-356,H-106,'NITRO','SHIFT',nitro,nitroLock,nitroOn,cyan)
+}
+function energyGauge(x,y,title,key,val,locked,activeNow,accent){
+  box(x,y,148,42,'#081426dc',6)
+  label(title,x+11,y+13,11,locked?pink:activeNow?accent:white,900)
+  label(locked?'RECHARGE':key,x+137,y+13,10,locked?pink:muted,800,'right')
+  box(x+11,y+26,126,8,'#1d2e47',4)
+  const w=Math.max(0,126*clamp(val,0,1))
+  if(w>1)box(x+11,y+26,w,8,locked?pink:activeNow?'#7dfffa':accent,4)
 }
 function banner(){
   const title=[districts.length+' DISTRICT'+(districts.length===1?'':'S'),landmarks.length+' LANDMARKS',starTotal()+' STARS',jobs.length+' DELIVER'+(jobs.length===1?'Y':'IES'),sites.length+' BUILD SITE'+(sites.length===1?'':'S'),fleet.length+' CAR'+(fleet.length===1?'':'S')]
