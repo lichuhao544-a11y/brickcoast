@@ -7,14 +7,16 @@ function persist(){
   if(!shot)try{localStorage.setItem(storeKey,JSON.stringify(save))}catch{}
 }
 const count=o=>Object.keys(o).length
-const fleet=[{name:'Sprint',speed:28,grip:1,model:'Sprint'}]
+const dateSeed=Number(new Date().toISOString().slice(0,10).replaceAll('-',''))
+const dailyRace=1+zoneNoise(dateSeed,0)%6
 function spec(){return fleet[save.vehicle]}
 let p=driver(depot.x,depot.z),carPark=null,clock=0,night=false,active=null,result=null
+let queued=null
 let notice='',noticeUntil=0,menu='',selected=0,focus=0,route=[],buildEvent=null
 function tell(message,duration=2.3){notice=message;noticeUntil=clock+duration}
 function actor(){return carPark||p}
 function nearbySite(q=actor()){
-  return sites.find(e=>!save.built[e.key]&&visible(e)&&Math.min(dist(q,e.a),dist(q,e.b))<30)
+  return [...sites,...frontierSites()].find(e=>!save.built[e.key]&&visible(e)&&Math.min(dist(q,e.a),dist(q,e.b))<30)
 }
 function build(){
   const e=nearbySite()
@@ -49,33 +51,40 @@ function toggleWalk(){
   }
 }
 function start(job,race=false){
-  if(carPark)return tell('Return to the car first')
-  if(race&&job.site&&!passable(job.site))return tell('Open the crossing first')
+  if(carPark){menu='';return tell('Return to the car first')}
+  if(active){menu='';return tell('X   Cancel current event first')}
+  if(race&&stamps(job.district)<(job.required||0)){menu='';return tell('Complete two local deliveries first')}
+  if(race&&job.site&&!passable(job.site)){menu='';queued={job,race};focus=job.site.a;navigate();return tell('GPS to the required crossing')}
   const from=race?job.path[0]:job.from,to=race?job.path[1]:job.to
-  if(dist(p,from)>12){menu='';focus=from;return tell('GPS set to start   /   Enter when close')}
+  if(dist(p,from)>12){menu='';focus=from;queued={job,race};navigate();return tell('GPS set to start   /   Enter when close')}
+  if(race){
+    p=driver(from.x,from.z,Math.atan2(from.x-to.x,from.z-to.z))
+    camYaw=p.yaw
+  }
   const estimate=race?job.path.slice(1).reduce((sum,n,i)=>sum+dist(job.path[i],n),0)/spec().speed:travel(from,to,'road').seconds
   active={job,race,index:1,to,time:0,limit:Math.ceil(estimate*(race?1.65:1.55)+6)}
-  menu='';focus=0;result=null;navigate()
+  menu='';queued=null;focus=0;result=null;navigate()
 }
 function finish(won){
   const {job,race,time}=active
-  const key=(race?'race':'job')+(race?races:jobs).indexOf(job)
+  const key=job.outer?job.district:(race?'race':'job')+(race?races:jobs).indexOf(job)
   const district=job.district,newLight=won&&!race&&!save.lit[district]
-  const previous=save.times[key]
+  const previous=save.times[key],fresh=!save.jobs[key]
   if(won){
     if(!race){save.jobs[key]=true;save.lit[district]=true}
+    if(race&&job===races[dailyRace])save.daily={dateSeed,best:Math.min(save.daily?.dateSeed===dateSeed?save.daily.best:Infinity,time)}
     save.times[key]=Math.min(previous||Infinity,time);persist()
   }
-  result={won,time,newLight,job,race,previous}
+  result={won,time,newLight,job,race,previous,reward:won&&!race&&fresh&&!job.outer?rewardFor(stamps(district)):''}
   menu='result';active=null;route=[]
 }
 function navigate(){
   const end=active?.to||focus
-  route=end?guide(actor(),end):[]
+  route=end?guide(actor(),nextSector(actor(),end)):[]
 }
 function tick(dt){
   if(menu||shot)return
-  clock+=dt;phase+=dt
+  stream(actor());clock+=dt;phase+=dt
   if(phase>=360||!night&&phase>240)changeLight(!night)
   const q=actor(),old={...q},hit=onRoad(q)
   if(carPark){
@@ -83,10 +92,10 @@ function tick(dt){
     q.speed=(axis('KeyW','ArrowUp')-axis('KeyS','ArrowDown'))*7
     q.x-=Math.sin(q.yaw)*dt*q.speed;q.z-=Math.cos(q.yaw)*dt*q.speed
     q.spin+=q.speed*dt
-  }else drive(q,dt,hit&&hit.e.type!=='dirt',spec().speed,spec().grip)
-  if(!ground(q,carPark?.5:1.62)){
+  }else drive(q,dt,hit&&hit.e.type!=='dirt',spec().speed,spec().grip,spec().dirt)
+  if(!ground(q,carPark?.5:1.62)||!carPark&&!bodyClears(q)){
     q.x=old.x;q.z=old.z
-    if(!carPark){q.speed*=-.21;q.boost=0;q.bearing=q.yaw}
+    if(!carPark){q.yaw=old.yaw;q.speed*=-.21;q.boost=0;q.bearing=q.yaw}
   }
   collect(q)
   if(active){

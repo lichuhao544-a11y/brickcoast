@@ -1,17 +1,45 @@
 // Both maps draw the navigable geometry and actual persisted discoveries.
-let chart
+let chart,hoverPin
+addEventListener('pointermove',e=>{
+  if(menu!=='map'||!chart)return
+  const m=screenPoint(e),p=point(chart.center.x+(m.x-chart.x)/chart.scale,chart.center.z+(m.y-chart.y)/chart.scale)
+  const pin=closest(p,landmarks)
+  hoverPin=dist(pin,p)<21?pin:null
+})
+function relief(xy){
+  for(const b of solids){
+    const [u,v]=xy(b)
+    if(b.w<2){
+      circle(u,v,3.6,'#3374589c')
+      circle(u-1,v-1.7,2.8,'#bade76a8')
+    }else{
+      box(u-b.w*.52,v-b.d*.44,b.w*1.08,b.d*.99,'#38515698',1)
+      box(u-b.w*.52,v-b.d*.53-1,b.w*1.02,b.d*.94,'#f6dda7c0',1)
+    }
+  }
+  for(let j=0;j<11;j++){
+    let [a,b]=xy(point(-266+j*53,-526+Math.sin(j*1.75)*30))
+    line([[a-22,b+14],[a,b-21],[a+22,b+14]],'#7499b8',1,true,true)
+    line([[a-10,b-4],[a,b-21],[a+10,b-4],[a+2,b-9],[a-3,b-4]],white,1,true,true)
+  }
+}
 function cartography(x,y,r,full){
-  const q=actor(),center=full?point(0,0):q,scale=full?r/696:r/152
+  const q=actor(),center=full&&!nearWorld()?point(0,0):q,scale=full?r/696:r/152
   const xy=o=>[x+(o.x-center.x)*scale,y+(o.z-center.z)*scale]
-  if(full)chart={x,y,scale}
+  if(full)chart={x,y,scale,center}
   c.save()
+  if(full){c.beginPath();c.rect(x-r,y-r,2*r,2*r);c.clip()}
   if(!full){
     circle(x,y,r+3,ink);circle(x,y,r+1,white,1.5)
     c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip()
   }
   box(x-r,y-r,2*r,2*r,full?'#146585':'#14253fed')
   let outline=[[440,620],[620,440],[620,-440],[440,-620],[-440,-620],[-620,-440],[-620,440],[-440,620]].map(([a,b])=>xy(point(a,b)))
-  line(outline,full?'#87ba71':'#355263',1,true,true)
+  if(full){
+    line(outline,'#237b94',40,true)
+    line(outline,'#48a8aa',21,true)
+  }
+  line(outline,full?'#77b680':'#355263',1,true,true)
   if(full){
     line(outline,'#f5e5ae',7,true)
     for(let i=0;i<districts.length;i++){
@@ -20,12 +48,17 @@ function cartography(x,y,r,full){
       circle(u,v,91,d.color+'7b')
       circle(u,v,85,d.color+'60')
     }
-    c.globalAlpha=.21
+    relief(xy)
+    c.globalAlpha=.16
     for(let i=-6;i<=6;i++){
       line([[x+i*r/6,y-r],[x+i*r/6,y+r]],white,1)
       line([[x-r,y+i*r/6],[x+r,y+i*r/6]],white,1)
     }
     c.globalAlpha=1
+  }
+  for(let cell of fringe.values()){
+    const [u,v]=xy(cell)
+    box(u-160*scale,v-160*scale,320*scale,320*scale,'#417b68')
   }
   for(const b of holes){
     const [u,v]=xy(b)
@@ -36,7 +69,7 @@ function cartography(x,y,r,full){
     if(e.key&&!passable(e))continue
     line([xy(e.a),xy(e.b)],pass?e.key?lime:e.type==='dirt'?'#dfa561':full?'#fff9db':'#b6c8ce':ink,pass?full?4:5:full?7:8)
   }
-  for(let e of sites)if(!passable(e)&&visible(e)){
+  for(let e of [...sites,...frontierSites()])if(!passable(e)&&visible(e)){
     c.setLineDash([4,6]);line([xy(e.a),xy(e.b)],'#ff8038',4);c.setLineDash([])
     for(let n of [e.a,e.b])brick(...xy(n),full?7:6)
   }
@@ -53,15 +86,20 @@ function cartography(x,y,r,full){
   if(full){
     for(let l of landmarks){
       const [u,v]=xy(l)
-      circle(u,v,5,ink);circle(u,v,2.5,white)
+      circle(u,v,6,ink);circle(u,v,3.5,white)
+      if(l===hoverPin)circle(u,v,10,gold,3)
     }
     for(const d of districts){
-      const [u,v]=xy(d.center),i=districts.indexOf(d)
+      const [u,w0]=xy(d.center),i=districts.indexOf(d),v=w0+(i===0?0:24)
       const w=152
       box(u-w/2,v-15,w,30,ink,5)
       circle(u-w/2+12,v,5,save.lit[i]?lime:d.color)
       label(d.name,u+6,v+1,16,white,900,'center',false,w-31)
     }
+  }
+  if(full&&hoverPin){
+    const [u,v]=xy(hoverPin)
+    box(u-79,v-52,158,31,gold,5);label(hoverPin.name,u,v-36,16,ink,900,'center',false,146)
   }
   if(carPark)circle(...xy(p),5,pink)
   c.translate(...xy(q));c.rotate(-q.yaw)
@@ -77,10 +115,11 @@ function worldMap(){
   box(0,0,W-390,H,'#146585')
   cartography(cx,cy,r,true)
   label('N ↑',42,40,19)
-  label('BRICKCOAST     /     ISLAND ATLAS',34,H-26,14,white)
+  label(nearWorld()?'F    HOME PORT':'EAST  →  ENDLESS COAST',W-424,40,15,cyan,800,'right')
+  label(nearWorld()?'OUTPOST   /   '+chunkAt(actor()).join('  ·  '):'BRICKCOAST     /     ISLAND ATLAS',34,H-26,14,white)
   const x=W-360
   label('ROUTE MAP',x,56,40,white,900,'left',true)
-  label(count(save.lit)+' / '+districts.length+'  DISTRICTS LIT',x,104,18,lime)
+  label(islandCount(save.lit)+' / '+districts.length+'  DISTRICTS LIT',x,104,18,lime)
   districts.forEach((d,i)=>{
     let y=146+i*48
     box(x,y-15,322,38,'#20324a',4)
@@ -91,18 +130,18 @@ function worldMap(){
   })
   const y=Math.max(278,149+districts.length*48)
   label('●  '+landmarks.length+' LANDMARKS',x,y+18,17)
-  label('◆  '+count(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+53,17,'#ff9c55')
-  label('★  '+count(save.stars)+' / '+starTotal()+' STARS',x,y+88,17,gold)
+  label('◆  '+islandCount(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+53,17,'#ff9c55')
+  label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+88,17,gold)
   label('GPS   /   '+(route.length?'ROUTE ACTIVE':'CHOOSE A ROAD'),x,y+132,16,cyan)
-  label('Click the map or select a district',x,y+161,16,muted,600)
+  label(hoverPin?hoverPin.name:'Hover a pin • click to set GPS',x,y+161,16,muted,600)
   button(x,H-76,317,46,'M    RETURN TO COAST',()=>menu='')
 }
 function setDestination(n){
   if(active)return tell('Finish the event or press X to cancel')
-  focus=n;menu='';navigate()
+  queued=null;focus=n;menu='';navigate()
 }
 function mapClick(x,y){
   if(x>W-390)return
-  const v=point((x-chart.x)/chart.scale,(y-chart.y)/chart.scale)
+  const v=point(chart.center.x+(x-chart.x)/chart.scale,chart.center.z+(y-chart.y)/chart.scale)
   setDestination(closest(v,nodes))
 }

@@ -5,7 +5,7 @@ const axis=(a,b)=>Number(held.has(a)||held.has(b))
 function driver(x=0,z=0,yaw=0){
   return {x,z,yaw,bearing:yaw,speed:0,steer:0,spin:0,charge:0,boost:0,drifting:false}
 }
-function drive(p,dt,road=true,limit=28,grip=1){
+function drive(p,dt,road=true,limit=28,grip=1,dirt=.59){
   const gas=axis('KeyW','ArrowUp'), brake=axis('KeyS','ArrowDown')
   const turn=axis('KeyA','ArrowLeft')-axis('KeyD','ArrowRight')
   p.steer=approach(p.steer,turn,dt*(turn?5:7))
@@ -17,7 +17,7 @@ function drive(p,dt,road=true,limit=28,grip=1){
   }
   p.drifting=slide
   p.boost=Math.max(0,p.boost-dt)
-  let cap=limit*(road?1:.59)*(p.boost?1.38:1)
+  let cap=limit*(road?1:dirt)*(p.boost?1.38:1)
   let goal=brake?-9:gas||p.boost?cap:0
   let rate=goal*p.speed<0?24:p.boost?22:!goal?4.8:Math.abs(p.speed)>Math.abs(goal)?12:10.7
   p.speed=approach(p.speed,goal,dt*rate)

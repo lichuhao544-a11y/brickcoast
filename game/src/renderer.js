@@ -61,7 +61,7 @@ function bake(root){
   for(const o of [...root.children]){
     if(!o.isMesh){bake(o);continue}
     const m=o.material
-    if(m.emissive?.getHex())continue
+    if(m.emissive?.getHex()&&m.name!=='Heart')continue
     if(!pools.has(m))pools.set(m,[])
     pools.get(m).push(o)
   }
@@ -88,8 +88,8 @@ function environment(q){
   hemi.intensity=night?.49:1.78
   sun.intensity=night?.52:2.7
   sun.color.setHex(night?0xb0bfff:0xffdfb2)
-  scene.fog.color.setHex(night?0x252347:0xd0e4ff)
-  scene.fog.density=night?.00222:.00086
+  scene.fog.color.setHex(night?0x232449:0xd0e4ff)
+  scene.fog.density=night?.0018:.00086
   if(Math.hypot(sun.target.position.x-q.x,sun.target.position.z-q.z)>16||sun.position.y<10){
     sun.target.position.set(q.x,0,q.z)
     sun.position.set(q.x+107,95,q.z+76)
@@ -103,7 +103,7 @@ function environment(q){
 function rng(seed){
   return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 }
-const rnd=rng(427)
+let rnd=rng(427)
 function choice(a){return a[Math.floor(rnd()*a.length)]}
 function roadMaterial(){
   const paper=document.createElement('canvas'),g=paper.getContext('2d')

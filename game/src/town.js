@@ -81,15 +81,18 @@ function harbourArt(){
       if(i<7)house(x+3,161,2+i%3,0,0,1.31)
     }
     for(let j=0;j<6;j++){
+      zone=0
       tree(s*14,465+20*j,1+j%3*.24,j%2?0:1)
       house(s*30,460+21*j,1+j%3,-s*Math.PI/2,0,1.24)
+      zone=1
       tree(s*14,16+j*31,.87+j%3*.21,1)
       house(s*31,13+j*27,2+j%2,-s*Math.PI/2,1,1.18)
     }
+    zone=0
     for(let j=0;j<7;j++)tree(-218+s*17,246+j*25,1.14,j%2?2:1)
     for(let j=0;j<6;j++){
-      house(-49-27*j,467,2+j%2,Math.PI,0,1.2)
-      tree(-56-27*j,454,1.01,j%3?1:0)
+      if(s>0)house(-49-27*j,467,2+j%2,Math.PI,0,1.2)
+      if(s>0)tree(-56-27*j,454,1.01,j%3?1:0)
     }
     for(let j=0;j<9;j++)if(j>1)tree(s*(14+j*14),422,.82,j%3?1:0)
   }

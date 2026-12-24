@@ -8,7 +8,8 @@ function visible(e){
 function travel(from,to,mode='now',gate=null){
   const speed=spec().speed
   const open=new Set([from]),cost=new Map([[from,0]]),prev=new Map()
-  while(open.size){
+  let budget=480
+  while(open.size&&budget-->0){
     let here,low=Infinity
     for(let n of open){
       const f=cost.get(n)+dist(n,to)/speed

@@ -46,16 +46,16 @@ function brick(x,y,k){
   box(x-k,y-k*.38,2*k,k*.26,'#ffc753')
 }
 function logo(x,y){
-  box(x,y,265,51,ink,6)
+  box(x,y,276,51,ink,6)
   for(let i=0;i<3;i++)line([[x+11+i*9,y+37],[x+21+i*9,y+13]],i===2?white:'#ff443c',6)
   label('BRICK',x+47,y+28,30,white,1000,'left',true)
-  label('COAST',x+144,y+28,30,lime,1000,'left',true)
+  label('COAST',x+142,y+28,30,lime,1000,'left',true)
 }
 function formatTime(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')}
-function starTotal(){return pickups.filter(n=>n.kind==='star').length}
+function starTotal(){return pickups.filter(n=>n.kind==='star'&&typeof n.district==='number').length}
 function stats(){
   logo(24,21)
-  const items=[[count(save.lit)+'/'+districts.length,'DISTRICTS LIT',lime],[count(save.jobs)+'/'+jobs.length,'DELIVERIES',white],[count(save.stars)+'/'+starTotal(),'STARS',gold],[save.bricks,'BRICKS','#ff9850']]
+  const items=[[islandCount(save.lit)+'/'+districts.length,'DISTRICTS LIT',lime],[islandCount(save.jobs)+'/'+jobs.length,'DELIVERIES',white],[islandCount(save.stars)+'/'+starTotal(),'STARS',gold],[save.bricks,'BRICKS','#ff9850']]
   const x=W-554
   box(x,21,530,51,'#0c182bee',6)
   for(let i=0;i<4;i++){

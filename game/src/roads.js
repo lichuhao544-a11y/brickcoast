@@ -60,10 +60,25 @@ function ground(p,r,hit=onRoad(p)){
   if(hit?.e.key&&hit.d>hit.e.width/2-r&&hit.t>.035&&hit.t<.965)return false
   return !solids.some(b=>inside(p,b,r))
 }
+// Sweep the nose and tail at every substep; the middle probe covers side contact.
+function bodyClears(q){
+  const front=q.speed>=0?1:-1
+  const tip=point(q.x-front*1.28*Math.sin(q.yaw),q.z-front*1.28*Math.cos(q.yaw))
+  const hit=onRoad(tip)
+  if(!ground(tip,1.22,hit))return false
+  for(const b of spans){
+    const e=b.e
+    if(passable(e)||!visible(e))continue
+    if(Math.min(Math.abs(q.x-e.a.x)+Math.abs(q.z-e.a.z),Math.abs(q.x-e.b.x)+Math.abs(q.z-e.b.z))>31)continue
+    const g=project(tip,e)
+    if(g.d<9.39&&Math.abs(Math.min(g.t,1-g.t)-.045)*e.length<1.38)return false
+  }
+  return true
+}
 function heightAt(hit){
   if(!hit?.e.key)return 0
   return Math.sin(hit.t*Math.PI)*(hit.e.type==='ramp'?6:2.4)
 }
 function land(p){
-  return Math.max(Math.abs(p.x),Math.abs(p.z))<625&&Math.abs(p.x)+Math.abs(p.z)<1080
+  return (typeof beyondCoast==='function'&&beyondCoast(p))||Math.max(Math.abs(p.x),Math.abs(p.z))<625&&Math.abs(p.x)+Math.abs(p.z)<1080
 }

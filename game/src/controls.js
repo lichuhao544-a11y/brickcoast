@@ -2,9 +2,10 @@
 let clicks=[],entries=[],garageIndex=0
 function board(name){
   menu=menu===name?'':name
-  selected=0
+  selected=menu==='garage'?save.vehicle:0
   if(menu==='jobs'||menu==='races'){
     entries=[...(menu==='jobs'?jobs:races)]
+    if(menu==='jobs'&&frontierAt(p))entries.push(frontierAt(p).order)
     entries.sort((a,b)=>dist(p,a.from||a.path[0])-dist(p,b.from||b.path[0]))
   }
 }
@@ -24,6 +25,7 @@ function enter(){
   if(menu==='garage')return chooseCar()
   if(menu){menu='';return}
   if(active)return
+  if(queued)return start(queued.job,queued.race)
   board('jobs')
   const near=entries[0]
   if(dist(near.from,p)<12&&!carPark)start(near)
@@ -33,9 +35,10 @@ function command(code){
   if(code==='Escape'){menu=menu?'':'pause';return}
   if(code==='Enter')return enter()
   if(code==='KeyR'&&menu==='result')return replay(result)
-  if(code==='KeyM')return board('map')
+  if(code==='KeyM'){hoverPin=null;return board('map')}
   if(code==='KeyJ')return board('jobs')
   if(code==='KeyT')return board('races')
+  if(code==='KeyY'&&!active){entries=[...races];selected=dailyRace;menu='races';return}
   if(code==='KeyP')return board('report')
   if(code==='KeyG'&&typeof chooseCar==='function'&&!active)return board('garage')
   if(menu){
@@ -53,11 +56,12 @@ function command(code){
     restartAt(n,n.links[0].a===n?n.links[0].b:n.links[0].a)
     tell('Back on track')
   }
+  if(code==='KeyF'&&streamEnabled&&!active)setDestination(nearWorld()?depot:fringe.get(chunkKey(0,0)).mid)
   if(code==='KeyN')changeLight(!night)
-  if(code==='KeyX'){active=null;focus=0;route=[];tell('Free drive')}
+  if(code==='KeyX'){queued=null;active=null;focus=0;route=[];tell('Free drive')}
 }
 function changeLight(toNight){
-  if(toNight&&sites.some(e=>!save.lit[e.district]&&project(actor(),e).d<11&&project(actor(),e).t>.01&&project(actor(),e).t<.99))return
+  if(toNight&&[...sites,...frontierSites()].some(e=>!save.lit[e.district]&&[actor(),p].some(q=>project(q,e).d<11&&project(q,e).t>.01&&project(q,e).t<.99)))return
   night=toNight;phase=night?242:0;navigate()
 }
 addEventListener('keydown',e=>{

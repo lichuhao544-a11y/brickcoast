@@ -7,6 +7,7 @@ function localBlock(e,t,offset,y,w,h,d,c,kind='plain',tilt=0){
 function pave(e){
   const l=e.length,w=e.width,dirt=e.type==='dirt'
   if(e.key)return makeSpan(e)
+  zone=typeof e.district==='number'?districts.indexOf(closestDistrict(between(e.a,e.b,.5))):e.district
   const n=Math.ceil(l/16)
   for(let i=0;i<n;i++)localBlock(e,(i+.5)/n,0,-.096,w,.192,l/n+.015,dirt?0xc89258:0x54576b,'asphalt')
   for(const end of [e.a,e.b]){
@@ -56,6 +57,11 @@ function makeSpan(e){
 function updateSpans(){
   for(const {e,deck,barrier} of spans){
     deck.visible=passable(e)
+    if(buildEvent?.e===e){
+      const age=clamp((clock-buildEvent.at)*2.6,0,1)
+      deck.position.y=-4.7*(1-age)**4
+      if(age===1)buildEvent=null
+    }
     barrier.visible=!deck.visible&&!!visible(e)
   }
 }
