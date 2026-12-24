@@ -18,4 +18,9 @@ const bounds = {
   game_path_max_bytes: 1000
 }
 const dossier = buildDossier(destination,bounds)
+// Fail locally on an oversized hand-in even if the source tree alone fits.
+const dossierBytes = Buffer.byteLength(dossier)
+if (dossierBytes > 1536 * 1024) {
+  throw new Error(`Dossier is ${dossierBytes} bytes. Recapture at a lower JPEG quality.`)
+}
 writeFileSync(join(destination,'dossier.json'),dossier)
