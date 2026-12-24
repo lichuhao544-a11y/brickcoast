@@ -24,7 +24,7 @@ function drive(p,dt,road=true,limit=28,grip=1){
   if(slide||held.has('Space')) p.speed=approach(p.speed,0,dt*(slide?6:21))
   p.yaw+=p.steer*dt*clamp(p.speed*.22,-1,1)*(slide?2.08:1.74-.016*Math.abs(p.speed))*grip
   p.bearing+=(p.yaw-p.bearing)*(1-Math.exp(-dt*(slide?3.65:12)*grip))
-  p.spin-=p.speed*dt/.405
+  p.spin-=p.speed*dt/.437
   p.x-=Math.sin(p.bearing)*p.speed*dt
   p.z-=Math.cos(p.bearing)*p.speed*dt
 }
