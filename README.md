@@ -1,5 +1,9 @@
 # BRICKCOAST
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/lichuhao544-a11y/brickcoast/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/lichuhao544-a11y/brickcoast/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
 Take the coast road or build a shortcut. Collect orange bricks, turn a broken crossing into a permanent route, then race your own delivery time. A first delivery restores the lights and reveals hidden stars.
 
 Serve **game/** with any static HTTP server, for example `python -m http.server 8024 --directory game`. Open http://localhost:8024 in desktop Chrome. All assets are local. Start at Sakura Post and press Enter. Hold W, steer with A/D. Press B as you approach the gap after collecting four packs.
