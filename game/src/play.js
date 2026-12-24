@@ -115,22 +115,41 @@ function view(q){
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
+// All four camera presets use the same mid-game state, isolated from the player's save.
+function harbourAlbum(){
+  const restored=new Set([0,1,2])
+  jobs.forEach((job,i)=>{
+    if(!restored.has(job.district))return
+    save.jobs['job'+i]=true
+    save.lit[job.district]=true
+  })
+  for(const item of pickups){
+    if(!restored.has(item.district))continue
+    if(item.kind==='star')save.stars[item.id]=true
+    else if(item.district!==0||Number(item.id.split('-')[1])<5)save.bricks+=10
+  }
+  for(const site of sites){
+    if(!restored.has(site.district))continue
+    save.built[site.key]=true
+    save.bricks-=site.cost
+  }
+}
 function stage(){
   if(!shot)return
+  harbourAlbum()
   clock=4.68
   if(shot==='cover'){
-    save.built[crossing.key]=true
     p=driver(-2.95,450.96,-.473);p.speed=25.8;p.steer=-.27
-    save.bricks=10;focus=hall;navigate()
+    focus=hall;navigate()
   }
   if(shot==='night'){
-    night=true;save.lit[0]=true;save.jobs.job0=true;save.bricks=10;save.built[crossing.key]=true
+    night=true
     p=driver(0,371);focus=hall;navigate()
   }
   if(shot==='walk'){
     p=driver(-2.74,436,.68);carPark=driver(-6.42,435,2.37);board('jobs');selected=entries.indexOf(jobs[0])
   }
-  if(shot==='map'){menu='map';save.lit[0]=save.lit[2]=true;save.jobs.job0=save.jobs.job12=true;save.built[crossing.key]=true;save.built[towns[2].bridge.key]=true;focus=towns[3].a;navigate()}
+  if(shot==='map'){menu='map';focus=towns[3].a;navigate()}
 }
 async function boot(){
   const loaded=await Promise.all(['Sprint','Courier','Clock','Wheel','Beacon','Parcel','Rover'].map(model))

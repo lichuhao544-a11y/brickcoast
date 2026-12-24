@@ -18,7 +18,8 @@ function missionBoard(){
       box(x+26,y+188+i*49,361*Math.min(1,b.seconds/road.seconds),6,i?cyan:white,3)
     }
     brick(x+37,y+273,10)
-    label(save.bricks+' / '+(job.site?.cost??0)+' BRICKS',x+57,y+274,15,'#ff9847')
+    const stock=job.site&&!save.built[job.site.key]?save.bricks+' / '+job.site.cost+' BRICKS':save.bricks+' BRICKS LEFT'
+    label(stock,x+57,y+274,15,'#ff9847')
     star(x+256,y+274,11,gold)
     label(islandCount(save.stars)+' STARS',x+274,y+274,15,gold)
     label(!job.site?'Coastal road • no gap':passable(job.site)?'Shortcut open':!visible(job.site)?'Light this district or return by day':'B   Build at the marked gap',x+25,y+311,17)
@@ -87,7 +88,7 @@ function hud(){
     label(carPark?'ON FOOT':frontierAt(p)?'OUTPOST   '+chunkAt(p).join(' / '):focus?'GPS   '+Math.round(dist(actor(),focus))+' m':dist(p,depot)<12?'ENTER   /   FIRST DELIVERY':queued?'ENTER   /   START EVENT':'FREE DRIVE',38,108,17,lime)
     label(carPark?'E   Return within 5 m of car':nearWorld()?'J   Orders     F   Return GPS':'WASD   Drive     SPACE   Drift',38,134,14,white)
   }
-  if(shot==='cover')trackLabel(point(0,438),'BRIDGE BUILT  /  '+crossing.cost+' BRICKS',lime)
+  if(shot==='cover'&&passable(crossing))trackLabel(point(0,438),'BRIDGE BUILT  /  '+crossing.cost+' BRICKS',lime)
   if(shot==='night')trackLabel(point(0,306),'SAKURA HARBOUR   /   LIT',lime)
   if(site)trackLabel(dist(actor(),site.a)<dist(actor(),site.b)?site.a:site.b,'B   BUILD '+site.type.toUpperCase()+'   /   '+site.cost+' BRICKS',gold)
   if(!shot&&clock<noticeUntil){
