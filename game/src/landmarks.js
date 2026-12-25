@@ -1,5 +1,4 @@
-// 40 additional marked buildings and landmarks, eight in each of five new districts.
-// Positions are resolved once against road clearance so map pins and building centres coincide.
+// 40 outer district landmarks + 8 Sakura Harbour landmarks = 48 named island places, resolved against road clearance with animated wheels, clocks, lighthouses & falls.
 const gazetteer=[
  [1,'Ochre Hall',-148,-144,'tower'],
  [1,'Weaver Row',-286,-175,'house'],

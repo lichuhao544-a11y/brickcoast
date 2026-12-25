@@ -1,4 +1,4 @@
-// 36 timed deliveries. Each links two physical junctions via a specific buildable shortcut.
+// 36 timed deliveries (6 per district; first delivery lights each district & reveals hidden stars) and 13 checkpoint/circuit/sprint races including daily seed.
 function parcel(id,title,cargo,from,to,site){
   jobs.push({district:id,title,cargo,from,to,site})
 }

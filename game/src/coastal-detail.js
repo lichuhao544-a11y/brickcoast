@@ -1,4 +1,4 @@
-// Layered cliffs, sea walls and terraced orchards give the central vista depth.
+// Layered harbour cliffs, sea walls, pier bollards & banners, snow-capped distant massif and sakura canopy framing (no loose mid-air blocks).
 function headlands(){
   for(let i=0;i<21;i++){
     const x=-153+i*15.3
@@ -42,13 +42,9 @@ function headlands(){
       block(x+1.1,3.55,238.5,2.1,.85,.12,i%4===0?0xff5b54:0x45efe8)
     }
   }
-  // Square blossoms and green leaves along the starting straight.
+  // Square blossoms along the sakura canopy at the starting straight.
   for(let i=0;i<83;i++){
     const x=-13+rnd()*8.3,y=6+rnd()*3.24,z=442+rnd()*5
     block(x,y,z,.49+rnd()*.67,.42+rnd()*.7,.58+rnd()*.6,choice([0xffb2c9,0xff89a4,0xff6a96,0xffb2c9]))
-  }
-  for(let i=0;i<13;i++){
-    const x=-8.6+rnd()*5.47,y=2+rnd()*4.34,z=436+rnd()*10.4
-    block(x,y,z,.18,.079,.17,0xffb4c2,rnd(),rnd(),rnd(),'detail')
   }
 }

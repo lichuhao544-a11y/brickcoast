@@ -1,4 +1,4 @@
-// The shoreline grid also cuts the playable inlets. Foam, shallows and Fresnel reflection are GPU animated.
+// GPU GLSL animated ocean (multi-wave normals, Fresnel sky reflection, coastal shallows, shoreline foam & night bridge glow), voxel island terrain, ridges, balloons & sails.
 const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  uniforms:{time:{value:0},dark:{value:0}},
  vertexShader:`varying vec3 v;

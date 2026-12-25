@@ -1,4 +1,4 @@
-// Independent exploration, construction, parcel stamps and personal bests.
+// Persistent localStorage progression (120 stars, bricks, 12 builds, 6 lit districts, 36 jobs, 13 races), E walk/drive toggle, foot deliveries & Shift nitro/stamina.
 const params=new URLSearchParams(location.search),shot=params.get('shot')
 let save={stars:{},bricks:0,built:{},lit:{},jobs:{},times:{},vehicle:0}
 const storeKey='brickcoast.harbour.1'

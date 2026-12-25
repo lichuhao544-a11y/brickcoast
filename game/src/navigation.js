@@ -1,4 +1,4 @@
-// A* weighted in seconds. Missing edges stay out of the live graph.
+// Real-time A* route planner weighted by road/dirt speed & vehicle stats; routes around unbuilt or dark-night bridges and dynamically replans after building.
 function passable(e){
   return !e.key||!!save.built[e.key]&&visible(e)
 }

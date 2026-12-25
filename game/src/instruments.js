@@ -1,36 +1,37 @@
-// Context prompts, route estimates, timed checkpoints and the results board.
+// Distance-scaled 3D waypoints (>300m compact arrow, 80-300m fade, <80m full), compact delivery board (road vs brick shortcut times), HUD prompts & results.
 function missionBoard(){
   const race=menu==='races',job=entries[selected]||(race?races:jobs)[0],n=race?job.path[0]:job.from
-  const x=W-448,y=H/2-218
-  box(x,y,418,448,'#0c192ef7',10)
-  box(x,y,418,7,race?pink:lime,4)
-  label(race?job===races[dailyRace]?'DAILY  /  '+dateSeed:'CHECKPOINT RACE':'TIMED DELIVERY',x+24,y+39,16,lime)
-  label((selected+1)+' / '+entries.length,x+393,y+39,16,muted,800,'right')
-  label(job.title,x+24,y+88,33,white,900,'left',true,367)
-  label((job.outer?'Outpost':districts[job.district].name)+'   /   '+(race?job.type:job.cargo),x+24,y+124,16,muted)
+  const bw=356,bh=418,x=W-bw-24,y=H/2-bh/2+8
+  box(x,y,bw,bh,'#0b172cd9',10)
+  box(x,y,bw,6,race?pink:lime,4)
+  label(race?job===races[dailyRace]?'DAILY  /  '+dateSeed:'CHECKPOINT RACE':'TIMED DELIVERY',x+20,y+34,14,lime)
+  label((selected+1)+' / '+entries.length,x+bw-20,y+34,14,muted,800,'right')
+  label(job.title,x+20,y+76,29,white,900,'left',true,bw-40)
+  label((job.outer?'Outpost':districts[job.district].name)+'   /   '+(race?job.type:job.cargo),x+20,y+109,14,muted)
   if(!race){
     const road=travel(n,job.to,'road'),plan=job.site?travel(n,job.to,'plan',job.site):road
-    label('ROAD',x+26,y+169,16)
-    label('BRICK ROUTE',x+26,y+218,16,cyan)
+    const barW=bw-40
+    label('ROAD',x+20,y+152,15)
+    label('BRICK ROUTE',x+20,y+199,15,cyan)
     for(let [i,b] of [road,plan].entries()){
-      label('~ '+b.seconds.toFixed(1)+' s',x+390,y+169+i*49,23,i?cyan:white,900,'right')
-      box(x+26,y+188+i*49,361,6,'#273c51',3)
-      box(x+26,y+188+i*49,361*Math.min(1,b.seconds/road.seconds),6,i?cyan:white,3)
+      label('~ '+b.seconds.toFixed(1)+' s',x+bw-20,y+152+i*47,21,i?cyan:white,900,'right')
+      box(x+20,y+170+i*47,barW,6,'#273c51',3)
+      box(x+20,y+170+i*47,barW*Math.min(1,b.seconds/road.seconds),6,i?cyan:white,3)
     }
-    brick(x+37,y+273,10)
+    brick(x+30,y+252,9)
     const stock=job.site&&!save.built[job.site.key]?save.bricks+' / '+job.site.cost+' BRICKS':save.bricks+' BRICKS LEFT'
-    label(stock,x+57,y+274,15,'#ff9847')
-    star(x+256,y+274,11,gold)
-    label(islandCount(save.stars)+' STARS',x+274,y+274,15,gold)
-    label(!job.site?'Coastal road • no gap':passable(job.site)?'Shortcut open':!visible(job.site)?'Light this district or return by day':'B   Build at the marked gap',x+25,y+311,17)
+    label(stock,x+48,y+253,14,'#ff9847')
+    star(x+222,y+253,10,gold)
+    label(islandCount(save.stars)+' STARS',x+238,y+253,14,gold)
+    label(!job.site?'Coastal road • no gap':passable(job.site)?'Shortcut open':!visible(job.site)?'Light this district or return by day':'B   Build at the marked gap',x+20,y+287,15)
   }else{
-    label(job.path.length-1+' CHECKPOINTS',x+25,y+177,21)
-    label(stamps(job.district)<(job.required||0)?'Unlock with two local deliveries':job.site&&!passable(job.site)?'Build the crossing to enter':'Pass each gate before time runs out',x+25,y+225,17,cyan)
+    label(job.path.length-1+' CHECKPOINTS',x+20,y+160,19)
+    label(stamps(job.district)<(job.required||0)?'Unlock with two local deliveries':job.site&&!passable(job.site)?'Build the crossing to enter':'Pass each gate before time runs out',x+20,y+206,15,cyan)
     const best=job===races[dailyRace]?(save.daily?.dateSeed===dateSeed?save.daily.best:0):save.times['race'+races.indexOf(job)]
-    label((job===races[dailyRace]?'Today    ':'Best   ')+(best?formatTime(best):'—'),x+25,y+282,18)
+    label((job===races[dailyRace]?'Today    ':'Best   ')+(best?formatTime(best):'—'),x+20,y+260,17)
   }
-  button(x+25,y+348,368,49,dist(actor(),n)<12?'ENTER   /   START':'ENTER   /   GPS TO START   '+Math.round(dist(actor(),n))+' m',enter)
-  label('←    SELECT EVENT    →           ESC    CLOSE',x+209,y+422,13,muted,900,'center')
+  button(x+20,y+324,bw-40,46,dist(actor(),n)<12?'ENTER   /   START':'ENTER   /   GPS TO START   '+Math.round(dist(actor(),n))+' m',enter)
+  label('←   SELECT EVENT   →      ESC   CLOSE',x+bw/2,y+394,12,muted,900,'center')
 }
 function results(){
   const {won,newLight,job,race,time,previous}=result
@@ -54,14 +55,14 @@ function report(){
 function reportRows(){
   return ['Districts lit      '+islandCount(save.lit)+' / '+districts.length,'Parcels delivered      '+islandCount(save.jobs)+' / '+jobs.length,'Exploration stars      '+islandCount(save.stars)+' / '+starTotal(),'Bricks in stock      '+save.bricks,'Open crossings      '+islandCount(save.built)+' / '+sites.length,'Race wins      '+races.filter((r,i)=>save.times['race'+i]).length+' / '+races.length]
 }
-function trackLabel(n,text,color){
-  const v=new T.Vector3(n.x,4.8,n.z).project(camera)
-  const x=clamp((v.x+1)*W/2,169,W-169),y=clamp((1-v.y)*H/2,143,H*.51)
+function trackLabel(n,text,color,yOffset=4.8,bg=ink){
+  const v=new T.Vector3(n.x,yOffset,n.z).project(camera)
+  const x=clamp((v.x+1)*W/2,140,W-140),y=clamp((1-v.y)*H/2,102,H*.56)
   if(v.z>1||v.z<0)return
-  const w=Math.min(319,30+text.length*10)
-  box(x-w/2,y-19,w,39,ink,5)
-  label(text,x,y+1,17,color,900,'center',true,w-20)
-  line([[x-10,y+19],[x,y+30],[x+10,y+19]],color,1,true,true)
+  const w=Math.min(319,30+text.length*9.6)
+  box(x-w/2,y-18,w,36,bg,5)
+  label(text,x,y+1,16,color,900,'center',true,w-18)
+  line([[x-9,y+18],[x,y+28],[x+9,y+18]],color,1,true,true)
 }
 function waypointLabel(n,text,color){
   const q=actor(),d=dist(q,n),distTxt=Math.round(d)+' m'
@@ -126,7 +127,13 @@ function hud(){
   paper()
   if(menu==='map')return worldMap()
   if(menu!=='garage')stats()
-  if(menu==='jobs'||menu==='races'){missionBoard();return}
+  if(menu==='jobs'||menu==='races'){
+    if(shot==='walk'){
+      trackLabel(point(-3.7,435.8),'E   /   GET OUT  •  WALK',lime,1.72,'#0b172ceb')
+      banner()
+    }
+    missionBoard();return
+  }
   if(menu==='garage')return garage()
   if(menu==='report')return medalReport()
   if(menu==='pause')return report()
@@ -150,7 +157,10 @@ function hud(){
     label(carPark?'E   Return within 5 m  •  J   Jobs':nearWorld()?'J   Orders     F   Return GPS':'WASD   Drive     SPACE   Drift',38,134,14,white,800,'left',false,258)
   }
   if(shot==='cover'&&passable(crossing))trackLabel(point(0,438),'BRIDGE BUILT  /  '+crossing.cost+' BRICKS',lime)
-  if(shot==='night')trackLabel(point(0,306),'SAKURA HARBOUR   /   LIT',lime)
+  if(shot==='night'){
+    trackLabel(point(-32,190),'SAKURA HARBOUR   /   LIT',lime,25,'#0c192eeb')
+    trackLabel(point(355,155),'WHEEL PARK   /   DARK','#a5bcd4',32,'#0b1424e6')
+  }
   if(site)trackLabel(dist(actor(),site.a)<dist(actor(),site.b)?site.a:site.b,'B   BUILD '+site.type.toUpperCase()+'   /   '+site.cost+' BRICKS',gold)
   if(!shot&&clock<noticeUntil){
     box(W/2-182,H-127,364,42,ink,6)

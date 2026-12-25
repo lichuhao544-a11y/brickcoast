@@ -1,4 +1,4 @@
-// Modular seaside houses, stepped orchard canopies, lamps, awnings and roof tiles.
+// Modular seaside houses, 6 district tree palettes, rotating windmills, terraced gardens & Sakura Harbour skyline assembly.
 function tree(x,z,k=1,style=0,y=0){
   const leaves=[
     [0xf06085,0xff99b2,0xffb9ca,0xef6b9a,0xff91ac],

@@ -1,4 +1,4 @@
-// Shared road geometry for navigation, ground contact, HUD and painted tarmac.
+// Shared road graph, elevation curves and sweep collision probes uniting 6 districts, 12 build sites (bridges/ramps) and infinite east-coast road seams.
 const nodes=[],edges=[],sites=[],solids=[],holes=[],pickups=[],landmarks=[],districts=[],jobs=[],races=[]
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const point=(x,z)=>({x,z})

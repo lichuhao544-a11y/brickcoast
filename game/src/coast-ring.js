@@ -1,4 +1,4 @@
-// Hand-laid perimeter. A common set of nodes joins the radial roads and race gates.
+// 4.03 km 22-gate Coastline GP perimeter ring, arterial roads, 8 Sakura Harbour landmarks (48 island total) and district-zoned verge art.
 const islandRoad=[
  depot,junction(-218,575),junction(-377,544),junction(-513,460),
  junction(-579,312),junction(-581,94),junction(-588,-75),junction(-574,-307),
@@ -38,9 +38,11 @@ function populateVerge(){
         if(x>-249&&x<185&&z>5&&z<571)continue
         if(!land({x,z})||holes.some(b=>inside({x,z},b,6))||edges.some(a=>project({x,z},a).d<15))continue
         const theme=z< -303?3:x< -205?2:x>225?4:1
+        zone=districts.indexOf(closestDistrict({x,z}))
         if(rnd()<.17&&edges.every(a=>project({x,z},a).d>21)&&solids.every(b=>!inside({x,z},b,10)))house(x,z,1+Math.floor(rnd()*3),e.angle-s*Math.PI/2,theme)
         else tree(x,z,.93+rnd()*.88,theme)
       }
     }
   }
+  zone=0
 }

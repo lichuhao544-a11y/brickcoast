@@ -1,4 +1,4 @@
-// Keyboard and clickable menu controls. Menus suspend both stopwatch and steering.
+// Keyboard & pointer controller: J/T/M/G/P/Y menus, map drag-pan & scroll-zoom, E walk/drive, B build, N day/night toggle, R reset & F endless-coast GPS.
 let clicks=[],entries=[],garageIndex=0
 function board(name){
   menu=menu===name?'':name

@@ -1,4 +1,4 @@
-// Both maps draw the navigable geometry and actual persisted discoveries.
+// Look-ahead circular minimap (shallows, lit/dark district zones, landmarks, GPS) & interactive pan/zoom atlas showing the 6-district island + streaming east coast.
 let chart,hoverPin,mapZoom=1,mapPanX=0,mapPanZ=0,mapDrag=null
 function resetMapView(){mapZoom=1;mapPanX=0;mapPanZ=0;mapDrag=null}
 function screenToWorld(m){
@@ -53,10 +53,11 @@ function relief(xy,scale){
 }
 function cartography(x,y,r,full,viewW,viewH){
   const q=actor()
-  const baseCenter=full&&!nearWorld()?point(115,0):q
-  const baseScale=full?r/790:r/192
+  const multiFrontier=full&&!nearWorld()&&fringe.size>1
+  const baseCenter=multiFrontier?point(365,-18):full&&!nearWorld()?point(115,0):point(q.x-Math.sin(q.yaw||0)*72,q.z-Math.cos(q.yaw||0)*72)
+  const baseScale=multiFrontier?Math.min(viewW/2160,viewH/1380):full?r/790:r/285
   const scale=full?baseScale*mapZoom:baseScale
-  const center=full?point(baseCenter.x+mapPanX,baseCenter.z+mapPanZ):q
+  const center=full?point(baseCenter.x+mapPanX,baseCenter.z+mapPanZ):baseCenter
   const xy=o=>[x+(o.x-center.x)*scale,y+(o.z-center.z)*scale]
   if(full)chart={x,y,scale,baseScale,center,baseCenter}
   const clipW=full?viewW:2*r,clipH=full?viewH:2*r
@@ -70,40 +71,42 @@ function cartography(x,y,r,full,viewW,viewH){
   // Ocean backdrop + coastal shallows
   box(left,top,clipW,clipH,full?'#115c7d':'#0e3b5c')
   let outline=[[440,620],[620,440],[620,-440],[440,-620],[-440,-620],[-620,-440],[-620,440],[-440,620]].map(([a,b])=>xy(point(a,b)))
-  line(outline,full?'#1e7894':'#1c6885',(full?42:28)*Math.max(.75,full?mapZoom:1),true)
-  line(outline,full?'#43a7aa':'#3da5a6',(full?22:14)*Math.max(.75,full?mapZoom:1),true)
+  line(outline,full?'#1e7894':'#1c6885',(full?38:24)*Math.max(.75,full?mapZoom:1),true)
+  line(outline,full?'#43a7aa':'#3da5a6',(full?20:12)*Math.max(.75,full?mapZoom:1),true)
   line(outline,full?'#78b882':'#579668',1,true,true)
-  line(outline,'#f4e3a8',full?6:4.5,true)
+  line(outline,'#f4e3a8',full?5.5:4,true)
   // District zones: lit in vibrant colour, dark in muted grey
   for(let i=0;i<districts.length;i++){
     const d=districts[i],isLit=!!save.lit[i]
     const [u,v]=xy(d.center)
-    const rad=(full?156:152)*scale
+    const rad=(full?156:168)*scale
     if(isLit){
-      circle(u,v,rad,d.color+(full?'68':'5a'))
-      circle(u,v,rad*.82,d.color+(full?'48':'38'))
-      if(!full)circle(u,v,rad,d.color+'cc',1.5)
+      circle(u,v,rad,d.color+(full?'68':'66'))
+      circle(u,v,rad*.80,d.color+(full?'48':'44'))
+      if(!full)circle(u,v,rad,d.color+'dd',1.4)
     }else{
-      circle(u,v,rad,full?'#5e6d8058':'#5a697b55')
-      c.save();c.setLineDash([4,4]);circle(u,v,rad,'#8fa0b588',1.4);c.restore()
+      circle(u,v,rad,full?'#5e6d8058':'#5a697b58')
+      c.save();c.setLineDash([4,4]);circle(u,v,rad,'#8fa0b599',1.3);c.restore()
     }
   }
-  // Frontier endless coast cells with shallow edges
+  // Frontier endless coast cells with shallow rims and open-east biome tint
+  const biomeFill=['#64ae74','#5da472','#82ab66','#a9c7d8','#4aa282','#62ac7d']
   for(let cell of fringe.values()){
     const [u,v]=xy(cell),sz=320*scale
-    box(u-sz/2-6,v-sz/2-6,sz+12,sz+12,'#3ca3a4aa',6)
-    box(u-sz/2,v-sz/2,sz,sz,full?'#5ca678':'#4c8a66',3)
+    box(u-sz/2-5,v-sz/2-5,sz+10,sz+10,'#3ca3a499',5)
+    box(u-sz/2,v-sz/2,sz,sz,full?biomeFill[cell.style%6]:'#4c8a66',2)
+    c.save();c.strokeStyle='#d6f2e855';c.lineWidth=1;c.setLineDash([4,4]);c.strokeRect(u-sz/2,v-sz/2,sz,sz);c.restore()
   }
   // Harbour & district inlets with coastal shallows rim
   for(const b of holes){
     const [u,v]=xy(b),hw=b.w*scale,hd=b.d*scale
-    box(u-hw-4,v-hd-4,hw*2+8,hd*2+8,'#f0dfa4cc',3)
-    box(u-hw-2,v-hd-2,hw*2+4,hd*2+4,'#3aa2a6',2)
-    box(u-hw,v-hd,hw*2,hd*2,full?'#135f7e':'#12476b',2)
+    box(u-hw-3.5,v-hd-3.5,hw*2+7,hd*2+7,'#f0dfa4cc',2.5)
+    box(u-hw-1.8,v-hd-1.8,hw*2+3.6,hd*2+3.6,'#3aa2a6',2)
+    box(u-hw,v-hd,hw*2,hd*2,full?'#135f7e':'#12476b',1.5)
   }
   if(full){
     relief(xy,scale)
-    c.globalAlpha=.14
+    c.globalAlpha=.13
     const step=160*scale
     for(let gx=((x-left)%step)-step;gx<clipW+step;gx+=step)line([[left+gx,top],[left+gx,top+clipH]],white,1)
     for(let gy=((y-top)%step)-step;gy<clipH+step;gy+=step)line([[left,top+gy],[left+clipW,top+gy]],white,1)
@@ -111,62 +114,113 @@ function cartography(x,y,r,full,viewW,viewH){
   }else{
     // Minimap local buildings & trees for higher spatial density
     for(const b of solids){
-      if(Math.abs(b.x-center.x)>230||Math.abs(b.z-center.z)>230)continue
+      if(Math.abs(b.x-center.x)>340||Math.abs(b.z-center.z)>340)continue
       const [u,v]=xy(b)
-      if(b.w<2)circle(u,v,2.6,'#376c4a')
+      if(b.w<2)circle(u,v,2.1,'#376c4a')
       else{
-        const bw=Math.max(3,b.w*2*scale),bd=Math.max(3,b.d*2*scale)
-        box(u-bw/2,v-bd/2,bw,bd,'#e8d4a6bb',1)
+        const bw=Math.max(2.6,b.w*2*scale),bd=Math.max(2.6,b.d*2*scale)
+        box(u-bw/2,v-bd/2,bw,bd,'#edd9aa',1)
       }
     }
   }
   c.lineCap='round';c.lineJoin='round'
   for(let pass of [0,1])for(const e of edges){
     if(e.key&&!passable(e))continue
-    const w=pass?(full?Math.max(3,4*Math.sqrt(mapZoom)):4.2):(full?Math.max(5.5,7*Math.sqrt(mapZoom)):6.8)
+    const w=pass?(full?Math.max(2.5,3.4*Math.sqrt(mapZoom)):3.6):(full?Math.max(4.8,6*Math.sqrt(mapZoom)):6)
     line([xy(e.a),xy(e.b)],pass?e.key?lime:e.type==='dirt'?'#dfa561':full?'#fff9db':'#e5f0ee':ink,w)
   }
   for(let e of [...sites,...frontierSites()])if(!passable(e)&&visible(e)){
-    c.setLineDash([4,5]);line([xy(e.a),xy(e.b)],'#ff8a34',full?4.2:3.8);c.setLineDash([])
-    for(let n of [e.a,e.b])brick(...xy(n),full?6.5:5.2)
+    c.setLineDash([4,4]);line([xy(e.a),xy(e.b)],'#ff8a34',full?3.6:3.4);c.setLineDash([])
+    for(let n of [e.a,e.b])brick(...xy(n),full?5.2:4.6)
+  }
+  // Open-world streaming exit arrows on the frontier boundary
+  if(full&&fringe.size>1){
+    const maxI=Math.max(...[...fringe.values()].map(v=>v.i))
+    for(const cell of fringe.values()){
+      if(cell.i===maxI){
+        const [ex,ey]=xy(cell.east)
+        c.save();c.setLineDash([5,4]);line([[ex,ey],[ex+36,ey]],cyan,3);c.restore()
+        line([[ex+42,ey],[ex+32,ey-6],[ex+34,ey],[ex+32,ey+6]],cyan,1,true,true)
+      }
+      if(cell.j===-1){
+        const [nx,ny]=xy(cell.north)
+        c.save();c.setLineDash([4,4]);line([[nx,ny],[nx,ny-17]],cyan,2.5);c.restore()
+        line([[nx,ny-23],[nx-5,ny-14],[nx,ny-16],[nx+5,ny-14]],cyan,1,true,true)
+      }
+      if(cell.j===1){
+        const [sx,sy]=xy(cell.south)
+        c.save();c.setLineDash([4,4]);line([[sx,sy],[sx,sy+24]],cyan,2.5);c.restore()
+        line([[sx,sy+30],[sx-5,sy+21],[sx,sy+23],[sx+5,sy+21]],cyan,1,true,true)
+      }
+    }
   }
   if(route.length){
     const pts=[q,...route].map(xy)
-    line(pts,ink,full?11:8.5)
-    line(pts,'#36f5ff',full?6:4.8)
+    line(pts,ink,full?9.5:7.5)
+    line(pts,'#36f5ff',full?5:4.2)
     const [tx,ty]=pts.at(-1)
-    circle(tx,ty,full?11:8.5,ink);circle(tx,ty,full?7.5:5.5,lime)
-    circle(tx,ty,full?14:11,'#d2fa4066',2)
+    if(!full&&Math.hypot(tx-x,ty-y)>r-10){
+      const ang=Math.atan2(ty-y,tx-x)
+      const ex=x+Math.cos(ang)*(r-8),ey=y+Math.sin(ang)*(r-8)
+      circle(ex,ey,7.5,ink);circle(ex,ey,4.8,lime)
+    }else{
+      circle(tx,ty,full?10:7.5,ink);circle(tx,ty,full?6.5:4.8,lime)
+      circle(tx,ty,full?13.5:10.5,'#d2fa4077',2)
+    }
   }
   for(let it of pickups){
     if(it.hidden&&!save.lit[it.district]||save.stars[it.id])continue
-    if(!full&&(Math.abs(it.x-center.x)>210||Math.abs(it.z-center.z)>210))continue
+    if(!full&&(Math.abs(it.x-center.x)>310||Math.abs(it.z-center.z)>310))continue
     const [ux,uy]=xy(it)
     if(it.kind==='star'){
-      if(!full)circle(ux,uy,5.2,'#0c182baa')
-      star(ux,uy,full?3.4:5,gold)
+      if(!full)circle(ux,uy,4.4,'#0c182baa')
+      star(ux,uy,full?3.0:4.2,gold)
     }else if(!full&&!(it.until>clock)){
-      circle(ux,uy,4.6,'#0c182b99')
-      brick(ux,uy,3.8)
+      circle(ux,uy,4.0,'#0c182b99')
+      brick(ux,uy,3.3)
+    }
+  }
+  if(!full){
+    for(let l of landmarks){
+      if(Math.abs(l.x-center.x)>300||Math.abs(l.z-center.z)>300)continue
+      const [u,v]=xy(l)
+      circle(u,v,3.4,ink);circle(u,v,1.9,white)
     }
   }
   if(full){
     for(let l of landmarks){
       const [u,v]=xy(l)
-      circle(u,v,5.5,ink);circle(u,v,3.2,white)
-      if(l===hoverPin)circle(u,v,10,gold,3)
+      circle(u,v,4.8,ink);circle(u,v,2.7,white)
+      if(l===hoverPin)circle(u,v,9,gold,2.5)
     }
     for(const d of districts){
-      const [u,w0]=xy(d.center),i=districts.indexOf(d),v=w0+(i===0?0:24)
-      const w=146
-      box(u-w/2,v-14,w,28,ink,5)
-      circle(u-w/2+12,v,4.8,save.lit[i]?lime:'#8091a8')
-      label(d.name,u+6,v+1,15,save.lit[i]?white:muted,900,'center',false,w-30)
+      const [u,w0]=xy(d.center),i=districts.indexOf(d),v=w0+(i===0?0:20)
+      const w=multiFrontier?126:146
+      box(u-w/2,v-13,w,26,ink,5)
+      circle(u-w/2+11,v,4.4,save.lit[i]?lime:'#8091a8')
+      label(d.name,u+6,v+1,multiFrontier?13:15,save.lit[i]?white:muted,900,'center',false,w-26)
     }
-    // Clear indicator above the east endless-coast outpost without clipping the right edge
-    const [ex,ey]=xy(point(840,-265))
-    box(ex-64,ey-13,128,26,'#0c192ee8',5)
-    label('ENDLESS COAST →',ex,ey+1,11,cyan,900,'center')
+    // Frontier outpost markers showing streaming procedural cells
+    for(const cell of fringe.values()){
+      const [ox,oy]=xy(cell.mid)
+      line([[ox,oy-6],[ox+6,oy],[ox,oy+6],[ox-6,oy]],ink,3,true)
+      line([[ox,oy-5],[ox+5,oy],[ox,oy+5],[ox-5,oy]],cyan,1,true,true)
+      if(cell.j===0||cell.i===1&&cell.j===-1){
+        box(ox-46,oy-24,92,18,'#0a172ce6',4)
+        label('OUTPOST '+cell.i+'/'+cell.j,ox,oy-14.5,10,cyan,900,'center')
+      }
+    }
+    if(fringe.size>1){
+      const [fx,fy]=xy(point(1000,-680))
+      box(fx-150,fy-24,300,48,'#0a172cf0',6)
+      box(fx-150,fy-24,300,3,cyan,2)
+      label('ENDLESS EAST COAST  →',fx,fy-9,13,cyan,900,'center')
+      label('FRONTIER CHUNKS STREAM IN  •  ROADS CONNECT',fx,fy+10,10.5,white,800,'center')
+    }else{
+      const [ex,ey]=xy(point(840,-265))
+      box(ex-64,ey-13,128,26,'#0c192ee8',5)
+      label('ENDLESS COAST →',ex,ey+1,11,cyan,900,'center')
+    }
   }
   if(full&&hoverPin){
     const [u,v]=xy(hoverPin)
@@ -177,12 +231,12 @@ function cartography(x,y,r,full,viewW,viewH){
     circle(cx0,cy0,6.5,ink);circle(cx0,cy0,4.5,pink)
   }
   c.translate(...xy(q));c.rotate(-q.yaw)
-  const arrow=full?[[0,-13],[10,10],[0,6],[-10,10]]:[[0,-12],[9,9],[0,5],[-9,9]]
-  line(arrow,ink,4.5,true);line(arrow,lime,1,true,true)
+  const arrow=full?[[0,-12],[9,9],[0,5],[-9,9]]:[[0,-11],[8,8],[0,4.5],[-8,8]]
+  line(arrow,ink,4,true);line(arrow,lime,1,true,true)
   c.restore()
   if(!full){
-    box(x-11,y-r+4,22,18,'#0b1629dd',9)
-    label('N',x,y-r+13.5,11,white,900,'center')
+    box(x+r-24,y-r+6,20,17,'#0b1629dd',8)
+    label('N',x+r-14,y-r+15,10.5,white,900,'center')
   }
 }
 function worldMap(){

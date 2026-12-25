@@ -1,4 +1,4 @@
-// Shared 1280 x 800 instrument scale. Canvas remains sharp at native desktop resolutions.
+// Native-sharp 1280x800 Canvas 2D modern racing HUD: top progress counters (6 districts, 36 deliveries, 120 stars, bricks), speedometer, Shift nitro/stamina & scale bar.
 const ui=document.createElement('canvas'),c=ui.getContext('2d')
 document.body.append(ui)
 ui.style.cssText='position:fixed;inset:0;width:100%;height:100%'

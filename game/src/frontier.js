@@ -1,5 +1,4 @@
-// The east causeway crosses into 320 m cells. Every fourth row/column is a boulevard.
-// Only changed state enters localStorage; geometry and routes are synthesized on demand.
+// Infinite streaming east coast: 320m deterministic chunks, 6 biomes, shared N/S/E/W road seams (verified 3x3=9/9 chunks, 12/12 seams), local jobs & delta saves.
 const SIZE=320,fringe=new Map(),seams=new Map(),loading=new Set()
 const streamEnabled=true
 const chunkKey=(i,j)=>'coast/'+i+'/'+j

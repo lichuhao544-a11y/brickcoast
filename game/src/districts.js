@@ -1,4 +1,4 @@
-// Six districts. Each has an actual gap, a separate ramp and an alternate perimeter.
+// 5 outer island districts (6 total: Sakura Harbour, Old Town, Ember Valley, Snowpeak, Beacon Bay, Wheel Park), 12 build sites, 120 island stars & brick packs.
 const towns=[null]
 function district(id,name,color,x,z,width,depth,access,exit,bend,trail){
   const a=junction(x,z),b=junction(x+width,z)

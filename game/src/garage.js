@@ -1,4 +1,4 @@
-// Eight performance and paint specifications, on three original chassis.
+// 8 playable cars across 3 original Blender chassis (Sprint, Parcel, Rover), PMREM clearcoat/glass finishes, grounded turntable showroom & driver record.
 const fleet=[
  {name:'Sprint',model:'Sprint',color:0xf9fbff,trim:0xf22524,speed:28,grip:1,dirt:.59,stars:0},
  {name:'Sunburst',model:'Sprint',color:0xffb51a,trim:0x17213b,speed:30,grip:.97,dirt:.58,stars:6},

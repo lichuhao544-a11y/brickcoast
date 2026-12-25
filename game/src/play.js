@@ -1,4 +1,4 @@
-// Browser loop and reproducible in-game views. Gameplay uses 120 fixed physics ticks per second.
+// 120Hz fixed-tick loop, natural sinusoidal courier walk/dual-segment scarf animation, night-only headlights & reproducible ?shot=cover|map|walk|night views.
 let car,hero,wheel,marshal,aim=0,camYaw=0,dt=0,phase=0,vehicleModel
 let distanceView=0,look=0,high=false
 const icons=[],ribbons=[],flags=[],lamps=[],headBeams=[],petals=[]
@@ -95,7 +95,7 @@ function spawnPetals(){
   const pGeo=new T.PlaneGeometry(.24,.18)
   for(let i=0;i<24;i++){
     const m=new T.Mesh(pGeo,pMat)
-    m.userData={x:-11+(i%6)*3.2,y:2.5+(i%5)*1.4,z:436+(i%8)*2.3,s:.7+i%4*.25,p:i*.9}
+    m.userData={x:-14.5+(i%5)*1.35,y:2.8+(i%5)*1.2,z:443+(i%6)*1.7,s:.7+i%4*.25,p:i*.9}
     scene.add(m);petals.push(m)
   }
 }
@@ -168,11 +168,11 @@ function view(q){
     camera.position.set(-1.25,3.17,460.3);camera.rotation.set(-.107,.004,0,'YXZ')
   }
   if(shot==='walk'){
-    camera.fov=40;camera.position.set(q.x+1.55,1.24,q.z+5.45)
-    camera.rotation.set(-.018,.045,0,'YXZ')
+    camera.fov=44;camera.position.set(-2.2,2.15,445.6)
+    camera.lookAt(-1.25,1.12,434.2)
   }
   if(shot==='night'){
-    camera.fov=51;camera.position.set(-102,64,414);camera.lookAt(16,20,261)
+    camera.fov=50;camera.position.set(-14.2,9.6,389.5);camera.lookAt(18,5.8,318)
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
@@ -205,11 +205,12 @@ function stage(){
   }
   if(shot==='night'){
     night=true
-    p=driver(0,371);focus=hall;navigate()
+    p=driver(-1.6,374,-.04);p.speed=21.7;p.steer=-.06;p.spin=-14
+    focus=hall;navigate()
   }
   if(shot==='walk'){
-    p=driver(-2.85,436,.68)
-    carPark=Object.assign(driver(-5.82,435.3,2.37),{visualYaw:2.37,blend:.65,stride:1.15,speed:4.4,turnRate:.25,scarfLag:.2})
+    p=driver(-1.65,435.4,.54)
+    carPark=Object.assign(driver(-4.95,436.0,-0.86),{visualYaw:-0.86,blend:1.0,stride:1.42,speed:6.4,turnRate:.45,scarfLag:.42})
     board('jobs');selected=entries.indexOf(jobs[0])
   }
   if(shot==='map'){menu='map';focus=towns[3].a;navigate()}
@@ -242,7 +243,10 @@ async function boot(){
   commitBlocks()
   for(const e of sites)makeSpan(e)
   pickups.forEach(icon);roadArrows();spawnPetals();installLights()
-  if(streamEnabled){createCell(0,0);stream(actor())}
+  if(streamEnabled){
+    if(shot==='map'){for(let i=0;i<=1;i++)for(let j=-1;j<=1;j++)createCell(i,j)}
+    else{createCell(0,0);stream(actor())}
+  }
   resize()
   let prev=performance.now(),debt=0,frames=0
   function frame(t){

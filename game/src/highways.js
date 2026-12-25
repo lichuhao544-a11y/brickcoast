@@ -1,4 +1,4 @@
-// Continuous asphalt sits above voxel terrain. The same road edges drive route finding.
+// Smooth continuous asphalt roads (non-voxelized) over voxel terrain, 12 dynamic player-built brick bridges & ramps with rise animation and unbuilt barriers.
 const spans=[]
 function localBlock(e,t,offset,y,w,h,d,c,kind='plain',tilt=0){
   const v=between(e.a,e.b,t),a=e.angle

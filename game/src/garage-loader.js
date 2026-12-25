@@ -1,4 +1,4 @@
-// Load original Blender meshes, keeping independent steering and axle pivots.
+// Loader for 7 original Blender 4.5 GLB assets (Sprint 176 parts, Parcel, Rover, Courier 47 parts, Clock, Wheel, Beacon) keeping steering & axle pivots.
 const T=THREE
 async function model(name){
   const g=new T.GLTFLoader()

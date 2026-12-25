@@ -1,4 +1,4 @@
-// Street lighting follows delivery progress. Instanced halos avoid a light per lamp.
+// District-driven streetlights, lit building windows, rotating lighthouse searchlight beams, contact shadows, brake/tail halos & drift/nitro exhaust particles.
 const halos=[],streetSystems=[],dust=[],gate=new T.Group()
 let beaconSweep=null
 function gradientTexture(stops){
