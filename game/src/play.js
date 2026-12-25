@@ -175,7 +175,7 @@ function view(q){
     camera.lookAt(-1.25,1.12,434.2)
   }
   if(shot==='race'){
-    camera.fov=50;camera.position.set(-7.6,5.2,366.8);camera.lookAt(1.6,3.2,314)
+    camera.fov=50;camera.position.set(p.x-3.8,heightAt(onRoad(p))+5.0,p.z+17.2);camera.lookAt(p.x+0.8,heightAt(onRoad(p))+2.5,p.z-38)
   }
   if(shot==='night'){
     camera.fov=50;camera.position.set(-14.2,9.6,389.5);camera.lookAt(18,5.8,318)
@@ -210,19 +210,26 @@ function stage(){
     focus=hall;navigate()
   }
   if(shot==='race'){
-    dusk=true;night=false
+    // Start the real Harbour Sunset Cup and advance it with the game's own 120Hz physics so all 4 cars, lap/gate HUD and timer are 100% live race state
     const duskRace=races.find(r=>r.title==='Harbour Sunset Cup')||races[0]
-    const fullPath=racePathFor(duskRace)
-    p=driver(-1.6,353.5,-.05);p.speed=26.8;p.steer=-.06;p.spin=-19;nitroOn=true
-    active={job:duskRace,race:true,path:fullPath,index:3,lap:2,laps:2,to:northPier,time:38.4,limit:95}
-    spawnRivals(duskRace,fullPath)
-    const placements=[[3.8,337.5,-.05,25.5],[3.4,321.5,.02,25.2],[-4.7,334.5,-.03,26.0]]
-    rivals.forEach((rv,i)=>{
-      const [rx,rz,ry,rs]=placements[i]
-      rv.state=driver(rx,rz,ry);rv.state.speed=rs;rv.state.spin=-16-i*3
-      rv.lap=2;rv.index=i===1?3:2
-    })
-    focus=0;navigate()
+    start(duskRace,true)
+    held.add('KeyW')
+    for(let s=0;s<408;s++){
+      if(s>228)held.add('ShiftLeft')
+      const prevMenu=menu;menu=''
+      active.time+=1/120
+      const sp=spec(),hit=onRoad(p)
+      drive(p,1/120,hit&&hit.e.type!=='dirt',sp.speed,sp.grip,sp.dirt,sp.accel||1,sp.drift||1)
+      if(s>228&&nitro>0){
+        nitroOn=true;nitro=Math.max(0,nitro-(1/120)*.42)
+        p.speed=approach(p.speed,Math.max(p.speed,sp.speed*1.32),(1/120)*15)
+      }
+      updateRivals(1/120)
+      menu=prevMenu
+    }
+    held.delete('KeyW');held.delete('ShiftLeft')
+    clock=4.68+active.time
+    navigate()
   }
   if(shot==='night'){
     night=true;dusk=false

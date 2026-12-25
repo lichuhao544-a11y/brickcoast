@@ -141,6 +141,7 @@ function stream(q){
   }
   wanted.add(chunkKey(0,0))
   if(active?.job.outer)wanted.add(active.job.district)
+  if(active?.job?.track?.frontierSpec)for(const [ci,cj] of active.job.track.frontierSpec.cells)wanted.add(chunkKey(ci,cj))
   if(queued?.job.outer)wanted.add(queued.job.district)
   if(carPark&&frontierAt(p))wanted.add(frontierAt(p).id)
   for(const cell of fringe.values())if(!wanted.has(cell.id))releaseCell(cell)

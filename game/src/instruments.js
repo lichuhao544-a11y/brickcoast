@@ -34,7 +34,7 @@ function missionBoard(){
     label(tr.gates+' GATES   •   '+tr.turns+' TURNS   •   3 AI RIVALS',x+20,y+146,14,white)
     label('RECOMMENDED   /   '+tr.recommended.toUpperCase(),x+20,y+178,13,gold)
     label('TIME OF DAY   /   '+job.tod.toUpperCase()+(job.shortcut?'   •   BRIDGE SHORTCUT':''),x+20,y+208,13,cyan)
-    const hint=stamps(job.district)<(job.required||0)?'Unlock with two local deliveries':job.shortcut?(job.site&&passable(job.site)?'Bridge open — take the shortcut to beat rivals!':'Bridge unbuilt — detour or build for -35% time'):job.site&&!passable(job.site)?'Build the crossing to enter':'Beat 3 brick rivals to earn a podium trophy'
+    const hint=stamps(job.district)<(job.required||0)?'Unlock with two local deliveries':job.shortcut?(job.site&&passable(job.site)?'Bridge open — take the shortcut to beat rivals!':'Bridge unbuilt — detour or build for -35% time'):job.site&&!passable(job.site)?'Crossing unbuilt — detour route active':'Beat 3 brick rivals to earn a podium trophy'
     label(hint,x+20,y+242,14,job.shortcut?lime:white,700,'left',false,bw-40)
     const best=job===races[dailyRace]?(save.daily?.dateSeed===dateSeed?save.daily.best:0):save.times['race'+idx]
     const bestRank=save.trophies?.['race'+idx]
@@ -157,7 +157,7 @@ function hud(){
   if(menu!=='garage')stats()
   if(menu==='jobs'||menu==='races'){
     if(shot==='walk'){
-      trackLabel(point(-3.35,435.6),'E   /   GET OUT  •  WALK',lime,2.18,'#0b172ceb',true)
+      trackLabel(point(-3.35,435.6),'ON FOOT  •  E RETURN TO CAR',lime,2.18,'#0b172ceb',true)
       banner()
     }
     missionBoard();return
@@ -201,7 +201,7 @@ function hud(){
     label(carPark?'E   Return within 5 m  •  J   Jobs':nearWorld()?'J   Orders     F   Return GPS':'WASD   Drive     SPACE   Drift',38,134,14,white,800,'left',false,258)
   }
   if(shot==='cover'&&passable(crossing))trackLabel(point(0,438),'BRIDGE BUILT  /  '+crossing.cost+' BRICKS',lime,4.8,ink,true)
-  if(shot==='race')trackLabel(point(0,312),'RACE YOUR OWN SHORTCUT',lime,12.8,'#0b172ceb',true)
+  if(shot==='race')trackLabel(point(0,305),'RACE YOUR BUILT BRIDGE',lime,15.8,'#0b172ceb',true)
   if(shot==='night'){
     trackLabel(point(-32,190),'SAKURA HARBOUR   /   LIT',lime,25,'#0c192eeb',true)
     trackLabel(point(355,155),'WHEEL PARK   /   DARK','#a5bcd4',32,'#0b1424e6',true)

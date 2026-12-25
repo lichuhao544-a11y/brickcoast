@@ -3,7 +3,7 @@ function passable(e){
   return !e.key||!!save.built[e.key]&&visible(e)
 }
 function visible(e){
-  return !night||save.lit[e.district]
+  return !night||!!save.lit[e.district]
 }
 function travel(from,to,mode='now',gate=null){
   const speed=spec().speed

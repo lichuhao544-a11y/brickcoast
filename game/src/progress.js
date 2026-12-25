@@ -53,34 +53,42 @@ function toggleWalk(){
   }
 }
 function racePathFor(job){
-  if(job.path)return job.path
-  if(job.track)return resolveTrackPath(job.track).path
-  return []
+  if(job.path)return {path:job.path,site:job.site||null}
+  if(job.track)return resolveTrackPath(job.track)
+  return {path:[],site:null}
 }
 function start(job,race=false){
   if(race&&carPark){carPark=null}
   if(active){menu='';return tell('X   Cancel current event first')}
   if(race&&stamps(job.district)<(job.required||0)){menu='';return tell('Complete two local deliveries first')}
-  const fullPath=race?racePathFor(job):null
-  if(race&&job.site&&!job.shortcut&&!passable(job.site)){
-    menu='';queued={job,race};focus=job.site.a;navigate();return tell('GPS to the required crossing')
-  }
+  const resolved=race?racePathFor(job):null
+  const fullPath=race?resolved.path:null
   const from=race?fullPath[0]:job.from,to=race?fullPath[1]:job.to,q=actor()
   if(!race&&dist(q,from)>12){
     menu='';focus=from;queued={job,race};navigate();return tell('GPS set to start   /   Enter when close')
   }
   if(race){
-    p=driver(from.x,from.z,Math.atan2(from.x-to.x,from.z-to.z))
-    camYaw=p.yaw;look=0
+    // Apply race time-of-day BEFORE computing passable routes & spawning rivals so night/unlit bridges are checked accurately
     if(job.tod==='dusk'){night=false;dusk=true}
     else if(job.tod==='night'){night=true;dusk=false}
     else{night=false;dusk=false}
+    const firstLegal=segmentRoad(from,to,'now')
+    const aimNode=firstLegal[1]||to
+    p=driver(from.x,from.z,Math.atan2(from.x-aimNode.x,from.z-aimNode.z))
+    camYaw=p.yaw;look=0
     spawnRivals(job,fullPath)
   }
   const laps=race?(job.laps||1):1
   const lapLen=race?fullPath.slice(1).reduce((sum,n,i)=>sum+dist(fullPath[i],n),0):0
-  const detourEst=race&&job.shortcut?fullPath.slice(1).reduce((sum,n,i)=>sum+travel(fullPath[i],n,'road').seconds,0)*laps:0
-  const estimate=race?Math.max((lapLen*laps)/spec().speed,detourEst):travel(from,to,'road').seconds
+  const legalEst=race?fullPath.slice(1).reduce((sum,n,i)=>{
+    const t=travel(fullPath[i],n,'now').seconds
+    return sum+(isFinite(t)?t:dist(fullPath[i],n)/spec().speed)
+  },0)*laps:0
+  const detourEst=race&&job.shortcut?fullPath.slice(1).reduce((sum,n,i)=>{
+    const t=travel(fullPath[i],n,'road').seconds
+    return sum+(isFinite(t)?t:dist(fullPath[i],n)/spec().speed)
+  },0)*laps:0
+  const estimate=race?Math.max((lapLen*laps)/spec().speed,legalEst,detourEst):travel(from,to,'road').seconds
   active={
     job,race,path:fullPath,index:1,lap:1,laps,to,time:0,
     limit:Math.ceil(estimate*(race?1.85:1.55)+8)
@@ -90,7 +98,8 @@ function start(job,race=false){
 function finish(won){
   const {job,race,time}=active
   const prevUnlocked=new Set(fleet.filter(unlocked).map(f=>f.name))
-  const standing=race?raceStanding():{rank:1,total:1}
+  // Unified final standings: finish(won), podium, saved trophy & car unlock all read the exact same ordering
+  const standing=race?raceStanding(won):{rank:1,total:1,standings:[]}
   const key=job.outer&&!race?job.district:(race?'race':'job')+(race?races:jobs).indexOf(job)
   const district=job.district,newLight=won&&!race&&!save.lit[district]
   const previous=save.times[key],fresh=!save.jobs[key]
@@ -104,12 +113,8 @@ function finish(won){
     save.times[key]=Math.min(previous||Infinity,time);persist()
   }
   const newlyUnlocked=fleet.find(f=>unlocked(f)&&!prevUnlocked.has(f.name))
-  const standings=race?[
-    {name:spec().name+' (YOU)',score:won?9999999-time:(active.lap-1)*100000+active.index*1000-dist(p,active.to),you:true},
-    ...rivals.map(rv=>({name:rv.name,score:rv.finished?9999999-rv.finishTime:(rv.lap-1)*100000+rv.index*1000-dist(rv.state,rv.path[rv.index]||rv.path.at(-1)),you:false}))
-  ].sort((a,b)=>b.score-a.score):[]
   result={
-    won,time,newLight,job,race,previous,rank:standing.rank,total:standing.total,standings,
+    won,time,newLight,job,race,previous,rank:standing.rank,total:standing.total,standings:standing.standings,
     unlockedCar:newlyUnlocked?newlyUnlocked.name:'',
     reward:won&&!race&&fresh&&!job.outer?rewardFor(stamps(district)):''
   }

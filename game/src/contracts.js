@@ -87,7 +87,7 @@ event('ember-ramp-loop','Valley Ramp Duel','Shortcut',{shortcut:true,site:towns[
 event('alpine-pass','Snowpeak Gap Race','Shortcut',{shortcut:true,site:towns[3].bridge,path:[towns[3].access,towns[3].a,towns[3].b,towns[3].exit]})
 event('wheel-midway','Midway Bridge Duel','Shortcut',{shortcut:true,site:towns[5].bridge,path:[east,towns[5].a,towns[5].b,towns[5].exit]})
 // 6 Dusk races (golden sunset lighting + headlights on)
-event('sakura-circuit','Harbour Sunset Cup','Dusk',{tod:'dusk',laps:2,shortcut:true,site:crossing})
+event('sakura-circuit','Harbour Sunset Cup','Dusk',{tod:'dusk',laps:2,site:crossing})
 event('causeway-dash','Golden Causeway','Dusk',{tod:'dusk'})
 event('east-bay-blvd','Sunset Boulevard','Dusk',{tod:'dusk'})
 event('beacon-seawall','Amber Beacon Run','Dusk',{tod:'dusk'})

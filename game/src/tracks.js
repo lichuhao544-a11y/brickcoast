@@ -25,7 +25,7 @@ function addTrack(id,name,district,path,recommended,site=null,turns=null,frontie
 }
 // 18 island tracks (3 per district across all 6 districts)
 addTrack('coastline-gp','Coastline GP',0,[...islandRoad,depot],'Sprint',null,22)
-addTrack('sakura-circuit','Sakura Harbour Circuit',0,[quay,docks,market,northPier,quay],'Breeze',crossing,4)
+addTrack('sakura-circuit','Sakura Harbour Circuit',0,[quay,northPier,market,docks,quay],'Breeze',crossing,4)
 addTrack('west-cliff-ramp','West Cliff Hairpins',0,[ridgeA,ridgeB,docks,quay,depot],'Kart Pop',portRamp,4)
 addTrack('old-town-cobbles','Old Town Cobbles',1,[towns[1].access,towns[1].a,towns[1].c,towns[1].l,towns[1].m,towns[1].r,towns[1].d,towns[1].b,towns[1].exit],'Sprint',null,8)
 addTrack('bell-sprint','Bell Tower Sprint',1,[towns[1].a,towns[1].c,towns[1].l,towns[1].m,towns[1].r,towns[1].d,towns[1].b],'Sunburst',null,6)
