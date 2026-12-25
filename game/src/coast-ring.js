@@ -22,7 +22,7 @@ landmarks.push(
   {name:'Point Lantern',x:148,z:193,district:0},
   {name:'Windrise',x:-133,z:155,district:0},
   {name:'Petal Quay',x:0,z:440,district:0},
-  {name:'Sakura Post',x:-30,z:565,district:0},
+  {name:'Sakura Post',x:-30,z:557,district:0},
   {name:'Cloud Regatta',x:36,z:131,district:0},
   {name:'Twin Sails',x:44,z:298,district:0}
 )

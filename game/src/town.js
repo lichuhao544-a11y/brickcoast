@@ -95,7 +95,7 @@ function harbourArt(){
     for(let j=0;j<6;j++){
       zone=0
       tree(s*14,465+20*j,1+j%3*.24,j%2?0:1)
-      house(s*30,460+21*j,1+j%3,-s*Math.PI/2,0,1.24)
+      house(s*30,460+19.4*j,1+j%3,-s*Math.PI/2,0,1.24)
       zone=1
       tree(s*14,16+j*31,.87+j%3*.21,1)
       house(s*31,13+j*27,2+j%2,-s*Math.PI/2,1,1.18)
