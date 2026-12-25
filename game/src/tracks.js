@@ -1,0 +1,73 @@
+// 24 named tracks (18 hand-built across 6 island districts + 6 streaming infinite-coast frontier tracks), with length, gates, turns and recommended car.
+const tracks=[]
+function measurePath(path){
+  let total=0
+  for(let i=1;i<path.length;i++)total+=dist(path[i-1],path[i])
+  return Math.round(total)
+}
+function countTurns(path){
+  let n=0
+  for(let i=1;i<path.length-1;i++){
+    const ax=path[i].x-path[i-1].x,az=path[i].z-path[i-1].z
+    const bx=path[i+1].x-path[i].x,bz=path[i+1].z-path[i].z
+    const d=(ax*bx+az*bz)/(Math.hypot(ax,az)*Math.hypot(bx,bz)||1)
+    if(d<.94)n++
+  }
+  return Math.max(2,n)
+}
+function addTrack(id,name,district,path,recommended,site=null,turns=null,frontierSpec=null){
+  const lengthM=path?measurePath(path):frontierSpec.lengthM
+  const gates=path?path.length-1:frontierSpec.gates
+  const tCount=turns??(path?countTurns(path):frontierSpec.turns)
+  const tr={id,name,district,lengthM,gates,turns:tCount,recommended,site,path,frontierSpec}
+  tracks.push(tr)
+  return tr
+}
+// 18 island tracks (3 per district across all 6 districts)
+addTrack('coastline-gp','Coastline GP',0,[...islandRoad,depot],'Sprint',null,22)
+addTrack('sakura-circuit','Sakura Harbour Circuit',0,[quay,docks,market,northPier,quay],'Breeze',crossing,4)
+addTrack('west-cliff-ramp','West Cliff Hairpins',0,[ridgeA,ridgeB,docks,quay,depot],'Kart Pop',portRamp,4)
+addTrack('old-town-cobbles','Old Town Cobbles',1,[towns[1].access,towns[1].a,towns[1].c,towns[1].l,towns[1].m,towns[1].r,towns[1].d,towns[1].b,towns[1].exit],'Sprint',null,8)
+addTrack('bell-sprint','Bell Tower Sprint',1,[towns[1].a,towns[1].c,towns[1].l,towns[1].m,towns[1].r,towns[1].d,towns[1].b],'Sunburst',null,6)
+addTrack('clock-bridge-loop','Clock Bridge Circuit',1,[towns[1].a,towns[1].b,towns[1].d,towns[1].r,towns[1].m,towns[1].l,towns[1].c,towns[1].a],'Coast Patrol',towns[1].bridge,7)
+addTrack('autumn-forest','Autumn Forest Trail',2,[towns[2].access,towns[2].a,towns[2].c,towns[2].l,towns[2].m,towns[2].r,towns[2].d,towns[2].b,towns[2].exit],'Rover',null,8)
+addTrack('oak-switchbacks','Oak Switchbacks',2,[towns[2].b,towns[2].d,towns[2].r,towns[2].m,towns[2].l,towns[2].c,towns[2].a],'Dune Hop',null,6)
+addTrack('ember-ramp-loop','Ember Ramp Circuit',2,[towns[2].c,towns[2].d,towns[2].r,towns[2].m,towns[2].l,towns[2].c],'Sunset GT',towns[2].ramp,5)
+addTrack('snowpeak-ridge','Snowpeak Ridge Run',3,[towns[3].exit,...towns[3].trailNodes.slice().reverse(),towns[3].b,towns[3].d,towns[3].r,towns[3].m,towns[3].l,towns[3].c,towns[3].a],'Frostbite',null,9)
+addTrack('alpine-pass','Alpine Bridge Loop',3,[towns[3].b,towns[3].a,towns[3].c,towns[3].l,towns[3].m,towns[3].r,towns[3].d,towns[3].b],'Polar Ops',towns[3].bridge,7)
+addTrack('glacier-crest','Glacier Crest Sprint',3,[towns[3].access,towns[3].a,towns[3].c,towns[3].d,towns[3].b,towns[3].exit],'Glacier',towns[3].ramp,5)
+addTrack('beacon-seawall','Beacon Coast Wall',4,[towns[4].access,towns[4].a,towns[4].c,towns[4].l,towns[4].m,towns[4].r,towns[4].d,towns[4].b,towns[4].exit],'Breeze',null,8)
+addTrack('red-beacon-loop','Red Beacon Circuit',4,[towns[4].d,towns[4].c,towns[4].l,towns[4].m,towns[4].r,towns[4].d],'Afterglow',towns[4].ramp,5)
+addTrack('causeway-dash','Causeway Gateway',4,[hall,east,islandRoad[16],towns[4].exit,towns[4].b,towns[4].a],'Vanguard',towns[4].bridge,5)
+addTrack('wheel-midway','Wheel Park Carousel',5,[towns[5].a,towns[5].b,towns[5].d,towns[5].r,towns[5].m,towns[5].l,towns[5].c,towns[5].a],'Kart Pop',towns[5].bridge,7)
+addTrack('carnival-dirt','Midway Dirt Run',5,[towns[5].a,towns[5].c,towns[5].l,towns[5].m,towns[5].r,towns[5].d,towns[5].b,towns[5].exit],'Dune Hop',null,7)
+addTrack('east-bay-blvd','East Bay Boulevard',5,[depot,islandRoad[21],eastQuay,towns[5].l,towns[5].c,towns[5].d,towns[5].b,east],'Summit',towns[5].ramp,6)
+// 6 infinite east-coast procedural tracks (resolved on demand from frontier streaming chunks)
+addTrack('frontier-0-0','Outpost 0/0 Crossing','Endless Coast',null,'Rover',null,4,{cells:[[0,0]],mode:'crossing',lengthM:480,gates:4,turns:4})
+addTrack('frontier-north','North Bluff Outpost','Endless Coast',null,'Frostbite',null,5,{cells:[[0,0],[0,-1]],mode:'north',lengthM:640,gates:5,turns:5})
+addTrack('frontier-south','South Lagoon Run','Endless Coast',null,'Kart Pop',null,5,{cells:[[0,0],[0,1]],mode:'south',lengthM:640,gates:5,turns:5})
+addTrack('frontier-twin','Twin Seam Sprint','Endless Coast',null,'Coast Patrol',null,4,{cells:[[0,0],[1,0]],mode:'east',lengthM:740,gates:5,turns:4})
+addTrack('frontier-ridge','Wild Ridge Circuit','Endless Coast',null,'Polar Ops',null,6,{cells:[[0,-1],[1,-1]],mode:'northEast',lengthM:780,gates:6,turns:6})
+addTrack('frontier-horizon','Endless Horizon Cup','Endless Coast',null,'Vanguard',null,7,{cells:[[0,0],[1,0],[2,0]],mode:'horizon',lengthM:1060,gates:7,turns:7})
+
+function trackById(id){return tracks.find(t=>t.id===id)}
+function resolveTrackPath(tr){
+  if(tr.path)return {path:tr.path,site:tr.site}
+  const spec=tr.frontierSpec
+  const loaded=spec.cells.map(([i,j])=>createCell(i,j))
+  const c0=loaded[0],c1=loaded[1]||c0,c2=loaded[2]||c1
+  let path
+  if(spec.mode==='crossing')path=[originNode,c0.west,c0.mid,c0.east]
+  else if(spec.mode==='north')path=[originNode,c0.west,c0.mid,c0.north,c1.mid,c1.north]
+  else if(spec.mode==='south')path=[originNode,c0.west,c0.mid,c0.south,c1.mid,c1.south]
+  else if(spec.mode==='east')path=[originNode,c0.west,c0.mid,c0.east,c1.mid,c1.east]
+  else if(spec.mode==='northEast')path=[c0.south,c0.mid,c0.east,c1.mid,c1.north,c1.east]
+  else path=[originNode,c0.west,c0.mid,c0.east,c1.mid,c1.east,c2.mid,c2.east]
+  tr.lengthM=measurePath(path);tr.gates=path.length-1
+  return {path,site:c0.site||null}
+}
+function trackPin(tr){
+  if(tr.path)return tr.path[Math.floor(tr.path.length/2)]
+  const [i,j]=tr.frontierSpec.cells[0]
+  return point(840+i*SIZE,-75+j*SIZE)
+}

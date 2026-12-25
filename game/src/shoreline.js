@@ -1,9 +1,9 @@
 // GPU GLSL animated ocean (multi-wave normals, Fresnel sky reflection, coastal shallows, shoreline foam & night bridge glow), voxel island terrain, ridges, balloons & sails.
 const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
- uniforms:{time:{value:0},dark:{value:0}},
+ uniforms:{time:{value:0},dark:{value:0},sunset:{value:0}},
  vertexShader:`varying vec3 v;
  void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
- fragmentShader:`varying vec3 v;uniform float time,dark;
+ fragmentShader:`varying vec3 v;uniform float time,dark,sunset;
  void main(){
  vec2 p=v.xz;
  float w1=sin(p.y*.58+p.x*.18+time*1.35);
@@ -11,7 +11,7 @@ const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  float w3=sin(p.y*1.35-p.x*.74+time*1.85);
  vec3 N=normalize(vec3((w2*.26-w3*.16)*.10,1.,(w1*.30+w3*.20)*.10));
  vec3 V=normalize(cameraPosition-v);
- vec3 L=normalize(vec3(.56,.58,.44));
+ vec3 L=normalize(mix(vec3(.56,.58,.44),vec3(.26,.22,-.94),sunset));
  float ndv=1.-max(dot(N,V),0.);
  float fresnel=ndv*ndv*ndv;
  float inletX=158.-abs(p.x),inletZ=90.-abs(p.y-327.5);
@@ -24,18 +24,20 @@ const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  vec3 deepDay=mix(vec3(.02,.55,.83),vec3(.03,.32,.74),far);
  vec3 shallowDay=vec3(.06,.88,.84);
  vec3 base=mix(deepDay,shallowDay,shallow*.88);
- vec3 skyRef=mix(vec3(.54,.84,1.),vec3(.09,.13,.28),dark);
+ base=mix(base,mix(vec3(.12,.30,.52),vec3(.68,.40,.34),shallow*.55),sunset*.72);
+ vec3 skyRef=mix(mix(vec3(.54,.84,1.),vec3(.98,.58,.30),sunset),vec3(.09,.13,.28),dark);
  vec3 col=mix(base,mix(base*vec3(.14,.21,.38),vec3(.03,.09,.22),.42),dark);
- col=mix(col,skyRef,fresnel*(dark>.5?.44:.48));
+ col=mix(col,skyRef,fresnel*(dark>.5?.44:sunset>.5?.62:.48));
  vec3 H=normalize(L+V);
  float ndh=max(dot(N,H),0.);
- float spec=pow(ndh,64.)*(1.-dark*.72);
+ float spec=pow(ndh,sunset>.5?42.:64.)*(1.-dark*.72);
  float crest=smoothstep(1.65,2.55,w1+w2+w3)*.28*(1.-dark*.52);
  float foamWave=sin(coastEdge*.72-time*2.5+w2*1.4);
  float foam=smoothstep(7.8,1.2,coastEdge)*smoothstep(.08,.68,foamWave)*(.72-.36*dark);
  float gx=clamp(1.-abs(p.x)*.014,0.,1.),gy=clamp(1.-abs(p.y-327.)*.007,0.,1.);
- float harborGlow=dark*gx*gx*gy*(.30+.22*sin(p.y*.9+time*2.2+w3*2.4));
- col+=vec3(1.,.95,.80)*spec*1.35+vec3(.82,.98,1.)*(crest+foam)+vec3(1.,.64,.24)*harborGlow;
+ float harborGlow=max(dark,sunset*.65)*gx*gx*gy*(.30+.22*sin(p.y*.9+time*2.2+w3*2.4));
+ vec3 specCol=mix(vec3(1.,.95,.80),vec3(1.,.72,.36),sunset);
+ col+=specCol*spec*1.35+vec3(.82,.98,1.)*(crest+foam)+vec3(1.,.64,.24)*harborGlow;
  gl_FragColor=vec4(col,1.);
  }`
 }))

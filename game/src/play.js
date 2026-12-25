@@ -134,11 +134,14 @@ function movingParts(){
       g.position.y=1.48+.19*Math.sin(clock*3+item.z)+heightAt(onRoad(item))
     }
   }
-  updateSpans();showRoute();animateLights()
+  updateSpans();showRoute();animateLights();renderRivals()
   sea.position.x=q.x;sea.position.z=q.z
-  sea.material.uniforms.time.value=clock;sea.material.uniforms.dark.value=night?1:0
+  sea.material.uniforms.time.value=clock
+  sea.material.uniforms.dark.value=night?1:0
+  sea.material.uniforms.sunset.value=dusk?1:0
+  const beamsOn=night||dusk
   for(const lamp of lamps)lamp.visible=night
-  for(const beam of headBeams)beam.visible=night
+  for(const beam of headBeams)beam.visible=beamsOn
 }
 function view(q){
   const h=heightAt(onRoad(q))
@@ -170,6 +173,9 @@ function view(q){
   if(shot==='walk'){
     camera.fov=44;camera.position.set(-2.2,2.15,445.6)
     camera.lookAt(-1.25,1.12,434.2)
+  }
+  if(shot==='race'){
+    camera.fov=50;camera.position.set(-7.6,5.2,366.8);camera.lookAt(1.6,3.2,314)
   }
   if(shot==='night'){
     camera.fov=50;camera.position.set(-14.2,9.6,389.5);camera.lookAt(18,5.8,318)
@@ -203,8 +209,23 @@ function stage(){
     p=driver(-2.95,450.96,-.473);p.speed=25.8;p.steer=-.27
     focus=hall;navigate()
   }
+  if(shot==='race'){
+    dusk=true;night=false
+    const duskRace=races.find(r=>r.title==='Harbour Sunset Cup')||races[0]
+    const fullPath=racePathFor(duskRace)
+    p=driver(-1.6,353.5,-.05);p.speed=26.8;p.steer=-.06;p.spin=-19;nitroOn=true
+    active={job:duskRace,race:true,path:fullPath,index:3,lap:2,laps:2,to:northPier,time:38.4,limit:95}
+    spawnRivals(duskRace,fullPath)
+    const placements=[[3.8,337.5,-.05,25.5],[3.4,321.5,.02,25.2],[-4.7,334.5,-.03,26.0]]
+    rivals.forEach((rv,i)=>{
+      const [rx,rz,ry,rs]=placements[i]
+      rv.state=driver(rx,rz,ry);rv.state.speed=rs;rv.state.spin=-16-i*3
+      rv.lap=2;rv.index=i===1?3:2
+    })
+    focus=0;navigate()
+  }
   if(shot==='night'){
-    night=true
+    night=true;dusk=false
     p=driver(-1.6,374,-.04);p.speed=21.7;p.steer=-.06;p.spin=-14
     focus=hall;navigate()
   }
@@ -216,8 +237,12 @@ function stage(){
   if(shot==='map'){menu='map';focus=towns[3].a;navigate()}
 }
 async function boot(){
-  const loaded=await Promise.all(['Sprint','Courier','Clock','Wheel','Beacon','Parcel','Rover'].map(model))
-  prepareGarage({Sprint:bake(loaded[0]),Parcel:bake(loaded[5]),Rover:bake(loaded[6])})
+  const names=['Sprint','Courier','Clock','Wheel','Beacon','Parcel','Rover','Roadster','Interceptor','Snowcat','Buggy']
+  const loaded=await Promise.all(names.map(model))
+  prepareGarage({
+    Sprint:bake(loaded[0]),Parcel:bake(loaded[5]),Rover:bake(loaded[6]),
+    Roadster:bake(loaded[7]),Interceptor:bake(loaded[8]),Snowcat:bake(loaded[9]),Buggy:bake(loaded[10])
+  })
   hero=prepareRig(bake(loaded[1]));scene.add(hero)
   marshal=prepareRig(place(hero.clone(),5.15,444.83,1,1.56))
   place(bake(loaded[2]),-47,189,.91,.16);obstacle(-47,189,16,16)

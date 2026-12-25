@@ -6,17 +6,18 @@ function board(name){
   if(menu==='jobs'||menu==='races'){
     entries=[...(menu==='jobs'?jobs:races)]
     if(menu==='jobs'&&frontierAt(actor()))entries.push(frontierAt(actor()).order)
-    entries.sort((a,b)=>dist(actor(),a.from||a.path[0])-dist(actor(),b.from||b.path[0]))
+    if(menu==='jobs')entries.sort((a,b)=>dist(actor(),a.from)-dist(actor(),b.from))
   }
 }
 function restartAt(startNode,next){
-  carPark=null
+  carPark=null;clearRivals()
   p=driver(startNode.x,startNode.z,Math.atan2(startNode.x-next.x,startNode.z-next.z))
   camYaw=p.yaw;look=0;active=null;menu='';focus=0;route=[]
 }
 function replay(r){
   const {job,race}=r
-  restartAt(race?job.path[0]:job.from,race?job.path[1]:job.to)
+  const path=race?racePathFor(job):[job.from,job.to]
+  restartAt(path[0],path[1])
   start(job,race)
 }
 function enter(){
@@ -42,8 +43,13 @@ function command(code){
   if(code==='KeyP')return board('report')
   if(code==='KeyG'&&typeof chooseCar==='function'&&!active)return board('garage')
   if(menu){
+    if(menu==='garage'){
+      const d=code==='ArrowRight'||code==='KeyD'?1:code==='ArrowLeft'||code==='KeyA'?-1:code==='ArrowDown'||code==='KeyS'?2:code==='ArrowUp'||code==='KeyW'?-2:0
+      if(d)selected=(selected+d+fleet.length)%fleet.length
+      return
+    }
     const dir=['ArrowRight','ArrowDown','KeyD','KeyS'].includes(code)?1:['ArrowLeft','ArrowUp','KeyW','KeyA'].includes(code)?-1:0
-    const n=menu==='garage'?fleet.length:entries.length
+    const n=entries.length
     if(n)selected=(selected+dir+n)%n
     return
   }
@@ -57,16 +63,17 @@ function command(code){
     tell('Back on track')
   }
   if(code==='KeyF'&&streamEnabled&&!active)setDestination(nearWorld()?depot:fringe.get(chunkKey(0,0)).mid)
-  if(code==='KeyN')changeLight(!night,true)
-  if(code==='KeyX'){queued=null;active=null;focus=0;route=[];tell('Free drive')}
+  if(code==='KeyN')changeLight(night?'day':dusk?'night':'dusk',true)
+  if(code==='KeyX'){queued=null;active=null;clearRivals();focus=0;route=[];tell('Free drive')}
 }
-function changeLight(toNight,manual=false){
+function changeLight(mode,manual=false){
+  const toNight=mode===true||mode==='night',toDusk=mode==='dusk'
   if(toNight&&[...sites,...frontierSites()].some(e=>!save.lit[e.district]&&[actor(),p].some(q=>project(q,e).d<11&&project(q,e).t>.01&&project(q,e).t<.99))){
     if(manual)tell('Leave dark bridge before switching to night')
     return
   }
-  night=toNight;phase=night?242:0;navigate()
-  if(manual)tell(night?'NIGHT   /   Headlights on':'DAYLIGHT')
+  night=toNight;dusk=toDusk;phase=night?242:dusk?205:0;navigate()
+  if(manual)tell(night?'NIGHT   /   Headlights on':dusk?'DUSK   /   Golden hour':'DAYLIGHT')
 }
 addEventListener('keydown',e=>{
   if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.code))e.preventDefault()

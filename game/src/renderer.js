@@ -16,54 +16,62 @@ sun.shadow.normalBias=.03
 sun.shadow.bias=-.00024
 scene.add(hemi,sun,sun.target)
 scene.fog=new T.FogExp2(0xcde2ff,.00072)
-function buildEnvMap(dark){
+function buildEnvMap(mode){
   const pmrem=new T.PMREMGenerator(gl)
   const boxScene=new T.Scene()
+  const isNight=mode==='night'?1:0,isDusk=mode==='dusk'?1:0
   const dome=new T.Mesh(new T.SphereGeometry(24,24,16),new T.ShaderMaterial({
     side:T.BackSide,
-    uniforms:{dark:{value:dark?1:0}},
+    uniforms:{dark:{value:isNight},sunset:{value:isDusk}},
     vertexShader:`varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec3 v;uniform float dark;
+    fragmentShader:`varying vec3 v;uniform float dark,sunset;
     void main(){
       float h=clamp(v.y*.5+.5,0.,1.);
       vec3 day=mix(vec3(.12,.38,.72),vec3(.16,.56,1.),smoothstep(.48,.92,h));
       day=mix(vec3(1.,.90,.76),day,smoothstep(.42,.60,h));
       day+=vec3(2.1,1.65,1.05)*pow(max(dot(v,normalize(vec3(.62,.58,.46))),0.),22.);
-      vec3 dusk=mix(vec3(.05,.08,.20),vec3(.03,.06,.18),smoothstep(.4,.95,h));
-      dusk=mix(vec3(.28,.18,.34),dusk,smoothstep(.38,.60,h));
-      dusk+=vec3(.95,.55,.24)*pow(max(dot(v,normalize(vec3(-.4,.24,.85))),0.),10.);
-      gl_FragColor=vec4(mix(day,dusk,dark),1.);
+      vec3 duskCol=mix(vec3(.96,.46,.22),vec3(.22,.28,.62),smoothstep(.44,.90,h));
+      duskCol+=vec3(2.4,1.25,.55)*pow(max(dot(v,normalize(vec3(.65,.22,-.72))),0.),16.);
+      vec3 nightCol=mix(vec3(.05,.08,.20),vec3(.03,.06,.18),smoothstep(.4,.95,h));
+      nightCol=mix(vec3(.28,.18,.34),nightCol,smoothstep(.38,.60,h));
+      nightCol+=vec3(.95,.55,.24)*pow(max(dot(v,normalize(vec3(-.4,.24,.85))),0.),10.);
+      vec3 outC=mix(day,duskCol,sunset);
+      gl_FragColor=vec4(mix(outC,nightCol,dark),1.);
     }`
   }))
   boxScene.add(dome)
-  const panelMat=new T.MeshBasicMaterial({color:dark?0xffb25e:0xffffff})
+  const panelMat=new T.MeshBasicMaterial({color:isNight?0xffb25e:isDusk?0xffba74:0xffffff})
   const hi=new T.Mesh(new T.PlaneGeometry(16,6),panelMat)
   hi.position.set(11,11,7);hi.lookAt(0,0,0);boxScene.add(hi)
-  const rim=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:dark?0x4b74c9:0x7fd2ff}))
+  const rim=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:isNight?0x4b74c9:isDusk?0xa474d6:0x7fd2ff}))
   rim.position.set(-12,8,-8);rim.lookAt(0,0,0);boxScene.add(rim)
   const rt=pmrem.fromScene(boxScene,.03)
   dome.geometry.dispose();dome.material.dispose();hi.geometry.dispose();panelMat.dispose();rim.geometry.dispose();rim.material.dispose()
   pmrem.dispose()
   return rt.texture
 }
-const dayEnv=buildEnvMap(false),nightEnv=buildEnvMap(true)
+const dayEnv=buildEnvMap('day'),duskEnv=buildEnvMap('dusk'),nightEnv=buildEnvMap('night')
 const envMaterials=[]
 const sky=new T.Mesh(new T.SphereGeometry(1420,32,17),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{dusk:{value:0}},
+ side:T.BackSide,depthWrite:false,uniforms:{dusk:{value:0},sunset:{value:0}},
  vertexShader:`varying vec3 v;
  void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 v; uniform float dusk;
+ fragmentShader:`varying vec3 v; uniform float dusk,sunset;
  void main(){
  vec3 n=normalize(v);
  float h=pow(clamp(n.y*2.05,0.,1.),.60);
  vec3 c=mix(vec3(1.,.935,.845),vec3(.16,.54,.98),h);
  float sunDot=max(dot(n,normalize(vec3(.56,.39,.44))),0.);
  c+=vec3(.32,.19,.09)*pow(sunDot,14.)+vec3(.65,.55,.38)*smoothstep(.996,.9995,sunDot);
+ vec3 goldSky=mix(vec3(1.,.54,.24),vec3(.22,.28,.64),pow(clamp(n.y*1.85,0.,1.),.58));
+ float lowSun=max(dot(n,normalize(vec3(.26,.19,-.94))),0.);
+ goldSky+=vec3(.95,.54,.20)*pow(lowSun,10.)+vec3(1.,.86,.58)*smoothstep(.991,.9985,lowSun);
  vec3 deep=mix(vec3(.23,.18,.37),vec3(.020,.048,.148),h);
  deep+=vec3(.12,.08,.18)*pow(1.-clamp(abs(n.y)*3.2,0.,1.),2.2);
  vec2 grid=floor(n.xy*415.);float r=fract(sin(dot(grid,vec2(43.417,14.67)))*3181.19);
  if(r>.9976&&n.y>.05)deep+=.46*smoothstep(.05,.25,n.y);
- gl_FragColor=vec4(mix(c,deep,dusk),1.);
+ vec3 base=mix(c,goldSky,sunset);
+ gl_FragColor=vec4(mix(base,deep,dusk),1.);
  }`
 }))
 scene.add(sky)
@@ -150,27 +158,31 @@ function bake(root){
   return root
 }
 function environment(q){
-  const dark=night?1:0
-  sky.position.copy(camera.position);sky.material.uniforms.dusk.value=dark
-  if(lastEnvDark!==night){
-    const env=night?nightEnv:dayEnv
+  const dark=night?1:0,sunset=dusk?1:0
+  const envKey=night?'night':dusk?'dusk':'day'
+  sky.position.copy(camera.position)
+  sky.material.uniforms.dusk.value=dark
+  sky.material.uniforms.sunset.value=sunset
+  if(lastEnvDark!==envKey){
+    const env=night?nightEnv:dusk?duskEnv:dayEnv
     for(const m of envMaterials){m.envMap=env;m.needsUpdate=true}
-    lastEnvDark=night
+    lastEnvDark=envKey
   }
-  gl.toneMappingExposure=night?1.16:.95
+  gl.toneMappingExposure=night?1.16:dusk?1.04:.95
   sun.castShadow=!night
-  hemi.intensity=night?.66:1.52
-  hemi.color.setHex(night?0x82a2e8:0xf6f9ff)
-  hemi.groundColor.setHex(night?0x323c66:0x738ec4)
-  sun.intensity=night?.70:2.75
-  sun.color.setHex(night?0xbcd2ff:0xffe0b2)
-  scene.fog.color.setHex(night?0x222952:0xcde2ff)
-  scene.fog.density=night?.00128:.00070
+  hemi.intensity=night?.66:dusk?1.18:1.52
+  hemi.color.setHex(night?0x82a2e8:dusk?0xffcba4:0xf6f9ff)
+  hemi.groundColor.setHex(night?0x323c66:dusk?0x5c5384:0x738ec4)
+  sun.intensity=night?.70:dusk?2.35:2.75
+  sun.color.setHex(night?0xbcd2ff:dusk?0xff9d52:0xffe0b2)
+  scene.fog.color.setHex(night?0x222952:dusk?0xe89974:0xcde2ff)
+  scene.fog.density=night?.00128:dusk?.00086:.00070
   if(Math.hypot(sun.target.position.x-q.x,sun.target.position.z-q.z)>12||sun.position.y<10){
     sun.target.position.set(q.x,0,q.z)
-    sun.position.set(q.x+88,92,q.z+64)
+    sun.position.set(q.x+(dusk?72:88),dusk?44:92,q.z+(dusk?-96:64))
   }
-  for(const l of lights)l.mat.emissive.setHex(night&&save.lit[l.zone]?0xffad46:0)
+  const litWindows=night||dusk
+  for(const l of lights)l.mat.emissive.setHex(litWindows&&save.lit[l.zone]?0xffad46:0)
   for(let b of parts){
     const range=b.kind==='detail'?235:b.kind==='paint'?410:1010
     b.mesh.visible=dist(q,b.center)<range+b.mesh.boundingSphere.radius

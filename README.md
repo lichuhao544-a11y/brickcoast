@@ -25,12 +25,12 @@ Serve **game/** with any static HTTP server, for example `python -m http.server 
 
 ## The island and the east coast
 
-Six districts have 48 named places, 120 stars, 36 timed deliveries, 12 build sites and 13 time trials or checkpoint races. The 4.03 km Coastline GP visits 22 gates. The first local parcel lights the district. More deliveries open a bonus course, vehicle finishes and courier medals. A dark district hides its shortcuts after sundown. An illuminated crossing and your explored stars survive a reload.
+Six districts have 48 named places, 120 stars, 36 timed deliveries, 12 build sites, 24 named tracks (18 on the island and 6 across the streaming east coast), 36 multi-rival races (Sprint, 2-3 lap Circuit, Time Trial, Bridge Shortcut, Dusk and Night) and 16 unlockable cars across 7 original Blender chassis. The 4.03 km Coastline GP visits 22 gates. The first local parcel lights the district. More deliveries and race trophies open bonus events, 16 vehicle finishes and courier medals. A dark district hides its shortcuts after sundown. An illuminated crossing and your explored stars survive a reload.
 
-Follow the eastern road past Beacon Bay for a streaming wilderness. At the next outpost press J for local jobs. Road exits use shared world coordinates. Only the changes you make persist. The HUD totals describe the island. The garage also accepts stars from the frontier.
+Follow the eastern road past Beacon Bay for a streaming wilderness. At the next outpost press J for local jobs or T for frontier races. Road exits use shared world coordinates. Only the changes you make persist. The HUD totals describe the island. The garage also accepts stars and race wins from the frontier.
 
 The first contract runs from (0,575) to (0,-75). In Chrome with the Sprint, controller-driven tests on the same game clock took 38.225 seconds around the inlet and 24.133 seconds across the built bridge. The route planner estimates its own times from distances and car performance.
 
-The four photo states use the same game renderer and local models. Append `?shot=cover`, `?shot=map`, `?shot=walk` or `?shot=night`. These views do not modify your save.
+The four photo states use the same game renderer and local models. Append `?shot=cover`, `?shot=map`, `?shot=race` or `?shot=walk` (`?shot=night` is also available). These views do not modify your save.
 
-The vehicle and skyline scripts in tools/blender run with Blender 4.5 in background mode. Three.js r170 and GLTFLoader share the MIT license in game/vendor. The contest hand-in uses the unchanged kit library and Node 22.18+.
+The vehicle and skyline scripts in tools/blender (roadster.py, fleet.py, chassis.py, skyline.py) run with Blender 4.5 in background mode. Three.js r170 and GLTFLoader share the MIT license in game/vendor. The contest hand-in uses the unchanged kit library and Node 22.18+.

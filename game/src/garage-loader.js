@@ -1,4 +1,4 @@
-// Loader for 7 original Blender 4.5 GLB assets (Sprint 176 parts, Parcel, Rover, Courier 47 parts, Clock, Wheel, Beacon) keeping steering & axle pivots.
+// Loader for 11 original Blender 4.5 GLB assets (7 chassis: Sprint, Parcel, Rover, Roadster, Interceptor, Snowcat, Buggy + Courier & 3 harbour landmarks).
 const T=THREE
 async function model(name){
   const g=new T.GLTFLoader()

@@ -1,16 +1,17 @@
-// Persistent localStorage progression (120 stars, bricks, 12 builds, 6 lit districts, 36 jobs, 13 races), E walk/drive toggle, foot deliveries & Shift nitro/stamina.
+// Persistent localStorage progression (120 stars, bricks, 12 builds, 6 lit districts, 36 jobs, 36 races & trophies across 24 tracks), E walk/drive & Shift nitro/stamina.
 const params=new URLSearchParams(location.search),shot=params.get('shot')
-let save={stars:{},bricks:0,built:{},lit:{},jobs:{},times:{},vehicle:0}
+let save={stars:{},bricks:0,built:{},lit:{},jobs:{},times:{},trophies:{},vehicle:0}
 const storeKey='brickcoast.harbour.1'
 if(!shot)try{Object.assign(save,JSON.parse(localStorage.getItem(storeKey)||'{}'))}catch{}
+save.trophies=save.trophies||{}
 function persist(){
   if(!shot)try{localStorage.setItem(storeKey,JSON.stringify(save))}catch{}
 }
 const count=o=>Object.keys(o).length
 const dateSeed=Number(new Date().toISOString().slice(0,10).replaceAll('-',''))
-const dailyRace=1+zoneNoise(dateSeed,0)%6
+const dailyRace=zoneNoise(dateSeed,0)%races.length
 function spec(){return fleet[save.vehicle]}
-let p=driver(depot.x,depot.z),carPark=null,clock=0,night=false,active=null,result=null
+let p=driver(depot.x,depot.z),carPark=null,clock=0,night=false,dusk=false,active=null,result=null
 let queued=null,nitro=1,nitroLock=false,nitroOn=false,stamina=1,staminaLock=false,sprinting=false
 let notice='',noticeUntil=0,menu='',selected=0,focus=0,route=[],buildEvent=null
 function tell(message,duration=2.3){notice=message;noticeUntil=clock+duration}
@@ -51,32 +52,68 @@ function toggleWalk(){
     }
   }
 }
+function racePathFor(job){
+  if(job.path)return job.path
+  if(job.track)return resolveTrackPath(job.track).path
+  return []
+}
 function start(job,race=false){
-  if(race&&carPark){menu='';return tell('Return to the car for races')}
+  if(race&&carPark){carPark=null}
   if(active){menu='';return tell('X   Cancel current event first')}
   if(race&&stamps(job.district)<(job.required||0)){menu='';return tell('Complete two local deliveries first')}
-  if(race&&job.site&&!passable(job.site)){menu='';queued={job,race};focus=job.site.a;navigate();return tell('GPS to the required crossing')}
-  const from=race?job.path[0]:job.from,to=race?job.path[1]:job.to,q=actor()
-  if(dist(q,from)>12){menu='';focus=from;queued={job,race};navigate();return tell('GPS set to start   /   Enter when close')}
+  const fullPath=race?racePathFor(job):null
+  if(race&&job.site&&!job.shortcut&&!passable(job.site)){
+    menu='';queued={job,race};focus=job.site.a;navigate();return tell('GPS to the required crossing')
+  }
+  const from=race?fullPath[0]:job.from,to=race?fullPath[1]:job.to,q=actor()
+  if(!race&&dist(q,from)>12){
+    menu='';focus=from;queued={job,race};navigate();return tell('GPS set to start   /   Enter when close')
+  }
   if(race){
     p=driver(from.x,from.z,Math.atan2(from.x-to.x,from.z-to.z))
-    camYaw=p.yaw
+    camYaw=p.yaw;look=0
+    if(job.tod==='dusk'){night=false;dusk=true}
+    else if(job.tod==='night'){night=true;dusk=false}
+    else{night=false;dusk=false}
+    spawnRivals(job,fullPath)
   }
-  const estimate=race?job.path.slice(1).reduce((sum,n,i)=>sum+dist(job.path[i],n),0)/spec().speed:travel(from,to,'road').seconds
-  active={job,race,index:1,to,time:0,limit:Math.ceil(estimate*(race?1.65:1.55)+6)}
+  const laps=race?(job.laps||1):1
+  const lapLen=race?fullPath.slice(1).reduce((sum,n,i)=>sum+dist(fullPath[i],n),0):0
+  const detourEst=race&&job.shortcut?fullPath.slice(1).reduce((sum,n,i)=>sum+travel(fullPath[i],n,'road').seconds,0)*laps:0
+  const estimate=race?Math.max((lapLen*laps)/spec().speed,detourEst):travel(from,to,'road').seconds
+  active={
+    job,race,path:fullPath,index:1,lap:1,laps,to,time:0,
+    limit:Math.ceil(estimate*(race?1.85:1.55)+8)
+  }
   menu='';queued=null;focus=0;result=null;navigate()
 }
 function finish(won){
   const {job,race,time}=active
-  const key=job.outer?job.district:(race?'race':'job')+(race?races:jobs).indexOf(job)
+  const prevUnlocked=new Set(fleet.filter(unlocked).map(f=>f.name))
+  const standing=race?raceStanding():{rank:1,total:1}
+  const key=job.outer&&!race?job.district:(race?'race':'job')+(race?races:jobs).indexOf(job)
   const district=job.district,newLight=won&&!race&&!save.lit[district]
   const previous=save.times[key],fresh=!save.jobs[key]
   if(won){
     if(!race){save.jobs[key]=true;save.lit[district]=true}
-    if(race&&job===races[dailyRace])save.daily={dateSeed,best:Math.min(save.daily?.dateSeed===dateSeed?save.daily.best:Infinity,time)}
+    else{
+      const prevRank=save.trophies[key]||99
+      if(standing.rank<prevRank)save.trophies[key]=standing.rank
+      if(job===races[dailyRace])save.daily={dateSeed,best:Math.min(save.daily?.dateSeed===dateSeed?save.daily.best:Infinity,time)}
+    }
     save.times[key]=Math.min(previous||Infinity,time);persist()
   }
-  result={won,time,newLight,job,race,previous,reward:won&&!race&&fresh&&!job.outer?rewardFor(stamps(district)):''}
+  const newlyUnlocked=fleet.find(f=>unlocked(f)&&!prevUnlocked.has(f.name))
+  const standings=race?[
+    {name:spec().name+' (YOU)',score:won?9999999-time:(active.lap-1)*100000+active.index*1000-dist(p,active.to),you:true},
+    ...rivals.map(rv=>({name:rv.name,score:rv.finished?9999999-rv.finishTime:(rv.lap-1)*100000+rv.index*1000-dist(rv.state,rv.path[rv.index]||rv.path.at(-1)),you:false}))
+  ].sort((a,b)=>b.score-a.score):[]
+  result={
+    won,time,newLight,job,race,previous,rank:standing.rank,total:standing.total,standings,
+    unlockedCar:newlyUnlocked?newlyUnlocked.name:'',
+    reward:won&&!race&&fresh&&!job.outer?rewardFor(stamps(district)):''
+  }
+  clearRivals()
   menu='result';active=null;route=[]
 }
 function navigate(){
@@ -86,7 +123,7 @@ function navigate(){
 function tick(dt){
   if(menu||shot)return
   stream(actor());clock+=dt;phase+=dt
-  if(phase>=360||!night&&phase>240)changeLight(!night)
+  if(!active?.race&&(phase>=360||!night&&!dusk&&phase>240))changeLight(night?'day':dusk?'night':'dusk')
   const q=actor(),old={...q},hit=onRoad(q)
   const shiftHeld=held.has('ShiftLeft')||held.has('ShiftRight')
   if(carPark){
@@ -118,10 +155,11 @@ function tick(dt){
   }else{
     sprinting=false
     if(!shiftHeld){stamina=Math.min(1,stamina+dt*.26);if(stamina>=.22)staminaLock=false}
-    drive(q,dt,hit&&hit.e.type!=='dirt',spec().speed,spec().grip,spec().dirt)
+    const s=spec()
+    drive(q,dt,hit&&hit.e.type!=='dirt',s.speed,s.grip,s.dirt,s.accel||1,s.drift||1)
     if(shiftHeld&&!nitroLock&&nitro>0&&q.speed>3&&!held.has('KeyS')){
       nitroOn=true;nitro=Math.max(0,nitro-dt*.42)
-      const cap=spec().speed*(hit&&hit.e.type!=='dirt'?1:spec().dirt)*1.32
+      const cap=s.speed*(hit&&hit.e.type!=='dirt'?1:s.dirt)*1.32
       q.speed=approach(q.speed,Math.max(q.speed,cap),dt*15)
       if(nitro<=0){nitro=0;nitroLock=true;nitroOn=false}
     }else{
@@ -137,10 +175,19 @@ function tick(dt){
   collect(q)
   if(active){
     active.time+=dt
+    if(active.race)updateRivals(dt)
     if(active.time>active.limit)return finish(false)
-    if((!active.race||!carPark)&&dist(q,active.to)<11){
-      if(!active.race||++active.index>=active.job.path.length)return finish(true)
-      active.to=active.job.path[active.index];navigate()
+    if((!active.race||!carPark)&&dist(q,active.to)<12){
+      if(!active.race)return finish(true)
+      if(++active.index>=active.path.length){
+        if(active.lap<active.laps){
+          active.lap++;active.index=1;active.to=active.path[1]
+          tell('LAP '+active.lap+' / '+active.laps,1.6)
+          navigate()
+        }else return finish(true)
+      }else{
+        active.to=active.path[active.index];navigate()
+      }
     }
   }
   if(focus&&dist(q,focus)<10){focus=0;tell('Arrived   /   Press Enter')}

@@ -91,10 +91,22 @@ function installLights(){
     const m=new T.Mesh(tile,new T.MeshBasicMaterial({transparent:true,color:0xf4eee6,depthWrite:false}))
     dust.push(m);scene.add(m)
   }
+  const gRed=new T.MeshBasicMaterial({color:0xff4438}),gWhite=new T.MeshBasicMaterial({color:0xfff9ec}),gNeon=new T.MeshBasicMaterial({color:0xd2fa40}),gDark=new T.MeshBasicMaterial({color:0x142238})
   for(let s of [-1,1]){
-    const m=new T.Mesh(tile,new T.MeshBasicMaterial({color:0x61ffe8}))
-    m.position.set(s*8.4,2.91,0);m.scale.set(.42,5.8,.52);gate.add(m)
-    const beam=m.clone();beam.position.set(s*6.53,5.62,0);beam.scale.set(4.11,.43,.6);gate.add(beam)
+    for(let k=0;k<6;k++){
+      const pPost=new T.Mesh(tile,k%2?gWhite:gRed)
+      pPost.position.set(s*8.7,.65+k*1.12,0);pPost.scale.set(.78,1.12,.78);gate.add(pPost)
+    }
+    const baseFoot=new T.Mesh(tile,gDark)
+    baseFoot.position.set(s*8.7,.35,0);baseFoot.scale.set(1.35,.7,1.35);gate.add(baseFoot)
+  }
+  const archBar=new T.Mesh(tile,gDark)
+  archBar.position.set(0,7.45,0);archBar.scale.set(18.6,1.15,.92);gate.add(archBar)
+  const archGlow=new T.Mesh(tile,gNeon)
+  archGlow.position.set(0,6.82,0);archGlow.scale.set(17.4,.28,1.02);gate.add(archGlow)
+  for(let k=-6;k<=6;k++){
+    const chk=new T.Mesh(tile,k%2?gWhite:gRed)
+    chk.position.set(k*1.32,7.48,0);chk.scale.set(1.22,.56,1.02);gate.add(chk)
   }
   scene.add(gate)
 }
@@ -109,23 +121,27 @@ function animateLights(){
     if(e?.e.key)shade.visible=false
     else shade.visible=shade!==footShade||!!carPark
   }
-  for(const {id,pools,embers} of streetSystems)pools.visible=embers.visible=!!(night&&save.lit[id])
+  const litMode=night||dusk
+  for(const {id,pools,embers} of streetSystems)pools.visible=embers.visible=!!(litMode&&save.lit[id])
   for(const light of halos){
-    if(light.userData.lit)light.visible=!!(night&&save.lit[0])
+    if(light.userData.lit)light.visible=!!(litMode&&save.lit[0])
     else{
       const braking=held.has('KeyS')&&!carPark
-      light.visible=night||braking
-      light.material.opacity=braking?.89:night?.72:0
+      light.visible=litMode||braking
+      light.material.opacity=braking?.89:litMode?.72:0
     }
   }
   if(beaconSweep){
-    beaconSweep.visible=!!(night&&save.lit[0])
+    beaconSweep.visible=!!(litMode&&save.lit[0])
     beaconSweep.rotation.y=clock*.42+1.25
   }
-  gate.visible=!!active
-  if(active){
-    gate.position.set(active.to.x,0,active.to.z)
-    const from=active.race?active.job.path[active.index-1]:route.at(-2)||p
+  gate.visible=!!active||shot==='race'
+  if(shot==='race'){
+    gate.position.set(0,heightAt(onRoad(point(0,312))),312)
+    gate.rotation.y=0
+  }else if(active){
+    gate.position.set(active.to.x,heightAt(onRoad(active.to)),active.to.z)
+    const from=active.race?active.path[active.index-1]:route.at(-2)||p
     gate.rotation.y=Math.atan2(from.x-active.to.x,from.z-active.to.z)
   }
   for(let i=0;i<dust.length;i++){

@@ -188,9 +188,15 @@ function cartography(x,y,r,full,viewW,viewH){
     }
   }
   if(full){
+    // 24 named track start/circuit markers distributed across island & endless coast
+    for(const tr of tracks){
+      const [tu,tv]=xy(trackPin(tr))
+      line([[tu,tv-6.5],[tu+6.5,tv],[tu,tv+6.5],[tu-6.5,tv]],ink,2.5,true)
+      line([[tu,tv-5],[tu+5,tv],[tu,tv+5],[tu-5,tv]],'#ff5d5a',1,true,true)
+    }
     for(let l of landmarks){
       const [u,v]=xy(l)
-      circle(u,v,4.8,ink);circle(u,v,2.7,white)
+      circle(u,v,4.6,ink);circle(u,v,2.6,white)
       if(l===hoverPin)circle(u,v,9,gold,2.5)
     }
     for(const d of districts){
@@ -211,11 +217,11 @@ function cartography(x,y,r,full,viewW,viewH){
       }
     }
     if(fringe.size>1){
-      const [fx,fy]=xy(point(1000,-680))
-      box(fx-150,fy-24,300,48,'#0a172cf0',6)
-      box(fx-150,fy-24,300,3,cyan,2)
-      label('ENDLESS EAST COAST  →',fx,fy-9,13,cyan,900,'center')
-      label('FRONTIER CHUNKS STREAM IN  •  ROADS CONNECT',fx,fy+10,10.5,white,800,'center')
+      const [fx,fy]=xy(point(990,-695))
+      box(fx-168,fy-30,336,60,'#0a172cf5',8)
+      box(fx-168,fy-30,336,4,cyan,3)
+      label('ENDLESS COAST  →',fx,fy-8,22,cyan,900,'center',true)
+      label('FRONTIER CHUNKS STREAM IN  •  24 TRACKS',fx,fy+16,11.5,white,800,'center')
     }else{
       const [ex,ey]=xy(point(840,-265))
       box(ex-64,ey-13,128,26,'#0c192ee8',5)
@@ -225,6 +231,12 @@ function cartography(x,y,r,full,viewW,viewH){
   if(full&&hoverPin){
     const [u,v]=xy(hoverPin)
     box(u-79,v-52,158,31,gold,5);label(hoverPin.name,u,v-36,16,ink,900,'center',false,146)
+  }
+  if(!full&&active&&active.race){
+    for(const rv of rivals){
+      const [rx,ry]=xy(rv.state)
+      circle(rx,ry,5.2,ink);circle(rx,ry,3.4,pink)
+    }
   }
   if(carPark){
     const [cx0,cy0]=xy(p)
@@ -262,11 +274,19 @@ function worldMap(){
     clicks.push({x,y:y-15,w:322,h:37,action:()=>setDestination(d.home)})
   })
   const y=Math.max(272,143+districts.length*46)
-  label('●  '+landmarks.length+' LANDMARKS',x,y+16,16)
-  label('◆  '+islandCount(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+49,16,'#ff9c55')
-  label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+82,16,gold)
-  label('GPS   /   '+(route.length?'ROUTE ACTIVE':'CHOOSE A ROAD'),x,y+122,15,cyan)
-  label(hoverPin?hoverPin.name:'Hover pin • Drag/scroll • Click GPS',x,y+150,15,muted,600)
+  label('◆  '+tracks.length+' TRACKS   •   '+races.length+' RACES',x,y+14,16,'#ff776b')
+  label('●  '+landmarks.length+' LANDMARKS   •   '+fleet.length+' CARS',x,y+44,16,white)
+  label('▲  '+islandCount(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+74,16,'#ff9c55')
+  label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+104,16,gold)
+  // Compact 16-car garage preview card inside map sidebar
+  box(x,y+126,322,68,'#15243b',6)
+  label('GARAGE  ·  '+fleet.length+' CARS / 7 CHASSIS',x+12,y+144,12,cyan,900)
+  fleet.forEach((f,i)=>{
+    const cx0=x+18+(i%8)*38,cy0=y+164+Math.floor(i/8)*19
+    circle(cx0,cy0,6.5,'#'+f.color.toString(16).padStart(6,'0'))
+    circle(cx0,cy0,2.8,'#'+f.trim.toString(16).padStart(6,'0'))
+  })
+  label(hoverPin?hoverPin.name:'Hover pin • Drag/scroll • Click GPS',x,y+214,14,muted,600)
   if(mapZoom!==1||mapPanX!==0||mapPanZ!==0){
     button(x,H-132,317,38,'RESET MAP VIEW',resetMapView,'#263c57',white)
   }

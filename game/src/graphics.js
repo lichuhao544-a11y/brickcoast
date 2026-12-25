@@ -1,4 +1,4 @@
-// Native-sharp 1280x800 Canvas 2D modern racing HUD: top progress counters (6 districts, 36 deliveries, 120 stars, bricks), speedometer, Shift nitro/stamina & scale bar.
+// Native-sharp 1280x800 Canvas 2D modern racing HUD: top progress counters (6 districts, 36 deliveries, 120 stars, bricks), speedometer, Shift nitro/stamina & 24-track/36-race/16-car scale bar.
 const ui=document.createElement('canvas'),c=ui.getContext('2d')
 document.body.append(ui)
 ui.style.cssText='position:fixed;inset:0;width:100%;height:100%'
@@ -88,7 +88,7 @@ function energyGauge(x,y,title,key,val,locked,activeNow,accent){
   if(w>1)box(x+11,y+26,w,8,locked?pink:activeNow?'#7dfffa':accent,4)
 }
 function banner(){
-  const title=[districts.length+' DISTRICT'+(districts.length===1?'':'S'),landmarks.length+' LANDMARKS',starTotal()+' STARS',jobs.length+' DELIVER'+(jobs.length===1?'Y':'IES'),sites.length+' BUILD SITE'+(sites.length===1?'':'S'),fleet.length+' CAR'+(fleet.length===1?'':'S')]
+  const title=[tracks.length+' TRACKS',races.length+' RACES',fleet.length+' CARS',districts.length+' DISTRICTS',landmarks.length+' LANDMARKS',jobs.length+' DELIVERIES']
   box(0,H-48,W,48,ink)
-  label(title.join('    /    '),W/2,H-23,18,white,900,'center',true,W-40)
+  label(title.join('   /   '),W/2,H-23,18,white,900,'center',true,W-36)
 }
