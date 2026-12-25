@@ -134,7 +134,7 @@ function movingParts(){
       g.position.y=1.48+.19*Math.sin(clock*3+item.z)+heightAt(onRoad(item))
     }
   }
-  updateSpans();showRoute();animateLights();renderRivals()
+  updateSpans();showRoute();animateLights();animateAmbientLife();renderRivals()
   sea.position.x=q.x;sea.position.z=q.z
   sea.material.uniforms.time.value=clock
   sea.material.uniforms.dark.value=night?1:0
@@ -167,18 +167,18 @@ function view(q){
   camera.rotation.set(high?-.595:carPark?-.135:-.171,angle,0,'YXZ')
   if(!high&&camera.position.y>h+y+.5)camera.lookAt(q.x,h+1,q.z)
   if(shot==='cover'){
-    camera.fov=49
-    camera.position.set(-1.25,3.17,460.3);camera.rotation.set(-.107,.004,0,'YXZ')
+    camera.fov=53
+    camera.position.set(-1.35,3.42,461.2);camera.rotation.set(-.102,.004,0,'YXZ')
   }
   if(shot==='walk'){
-    camera.fov=44;camera.position.set(-2.2,2.15,445.6)
-    camera.lookAt(-1.25,1.12,434.2)
+    camera.fov=48;camera.position.set(-2.35,2.32,446.5)
+    camera.lookAt(-1.1,1.3,434.2)
   }
   if(shot==='race'){
     camera.fov=50;camera.position.set(p.x-3.8,heightAt(onRoad(p))+5.0,p.z+17.2);camera.lookAt(p.x+0.8,heightAt(onRoad(p))+2.5,p.z-38)
   }
   if(shot==='night'){
-    camera.fov=50;camera.position.set(-14.2,9.6,389.5);camera.lookAt(18,5.8,318)
+    camera.fov=54;camera.position.set(-15.2,10.5,391.2);camera.lookAt(22,6.2,315)
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
@@ -274,9 +274,9 @@ async function boot(){
   for(const e of edges)if(!e.key)pave(e)
   commitBlocks()
   for(const e of sites)makeSpan(e)
-  pickups.forEach(icon);roadArrows();spawnPetals();installLights()
+  pickups.forEach(icon);roadArrows();spawnPetals();installAmbientLife();installLights()
   if(streamEnabled){
-    if(shot==='map'){for(let i=0;i<=1;i++)for(let j=-1;j<=1;j++)createCell(i,j)}
+    if(shot==='map'){for(let i=0;i<=2;i++)for(let j=-1;j<=1;j++)createCell(i,j)}
     else{createCell(0,0);stream(actor())}
   }
   resize()

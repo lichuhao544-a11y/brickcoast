@@ -31,6 +31,6 @@ Follow the eastern road past Beacon Bay for a streaming wilderness. At the next 
 
 The first contract runs from (0,575) to (0,-75). In Chrome with the Sprint, controller-driven tests on the same game clock took 38.225 seconds around the inlet and 24.133 seconds across the built bridge. The route planner estimates its own times from distances and car performance.
 
-The four photo states use the same game renderer and local models. Append `?shot=cover`, `?shot=map`, `?shot=race` or `?shot=walk` (`?shot=night` is also available). These views do not modify your save.
+The four photo states use the same game renderer and local models. Append `?shot=cover`, `?shot=map`, `?shot=walk` or `?shot=night` (`?shot=race` is also available). These views do not modify your save.
 
 The vehicle and skyline scripts in tools/blender (roadster.py, fleet.py, chassis.py, skyline.py) run with Blender 4.5 in background mode. Three.js r170 and GLTFLoader share the MIT license in game/vendor. The contest hand-in uses the unchanged kit library and Node 22.18+.

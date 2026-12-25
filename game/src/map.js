@@ -54,8 +54,9 @@ function relief(xy,scale){
 function cartography(x,y,r,full,viewW,viewH){
   const q=actor()
   const multiFrontier=full&&!nearWorld()&&fringe.size>1
-  const baseCenter=multiFrontier?point(365,-18):full&&!nearWorld()?point(115,0):point(q.x-Math.sin(q.yaw||0)*72,q.z-Math.cos(q.yaw||0)*72)
-  const baseScale=multiFrontier?Math.min(viewW/2160,viewH/1380):full?r/790:r/285
+  const wideFrontier=multiFrontier&&fringe.size>=7
+  const baseCenter=wideFrontier?point(560,-18):multiFrontier?point(365,-18):full&&!nearWorld()?point(115,0):point(q.x-Math.sin(q.yaw||0)*72,q.z-Math.cos(q.yaw||0)*72)
+  const baseScale=wideFrontier?Math.min(viewW/2520,viewH/1380):multiFrontier?Math.min(viewW/2160,viewH/1380):full?r/790:r/285
   const scale=full?baseScale*mapZoom:baseScale
   const center=full?point(baseCenter.x+mapPanX,baseCenter.z+mapPanZ):baseCenter
   const xy=o=>[x+(o.x-center.x)*scale,y+(o.z-center.z)*scale]
@@ -139,8 +140,9 @@ function cartography(x,y,r,full,viewW,viewH){
     for(const cell of fringe.values()){
       if(cell.i===maxI){
         const [ex,ey]=xy(cell.east)
-        c.save();c.setLineDash([5,4]);line([[ex,ey],[ex+36,ey]],cyan,3);c.restore()
-        line([[ex+42,ey],[ex+32,ey-6],[ex+34,ey],[ex+32,ey+6]],cyan,1,true,true)
+        c.save();c.setLineDash([5,4]);line([[ex,ey],[ex+40,ey]],cyan,3.2);c.restore()
+        line([[ex+48,ey],[ex+36,ey-7],[ex+39,ey],[ex+36,ey+7]],cyan,1,true,true)
+        if(cell.j===0)label('∞',ex+24,ey-15,20,cyan,900,'center')
       }
       if(cell.j===-1){
         const [nx,ny]=xy(cell.north)
@@ -188,11 +190,11 @@ function cartography(x,y,r,full,viewW,viewH){
     }
   }
   if(full){
-    // 24 named track start/circuit markers distributed across island & endless coast
+    // Open-world track & event markers distributed across island & endless coast
     for(const tr of tracks){
       const [tu,tv]=xy(trackPin(tr))
-      line([[tu,tv-6.5],[tu+6.5,tv],[tu,tv+6.5],[tu-6.5,tv]],ink,2.5,true)
-      line([[tu,tv-5],[tu+5,tv],[tu,tv+5],[tu-5,tv]],'#ff5d5a',1,true,true)
+      line([[tu,tv-5.2],[tu+5.2,tv],[tu,tv+5.2],[tu-5.2,tv]],ink,2.2,true)
+      line([[tu,tv-4.0],[tu+4.0,tv],[tu,tv+4.0],[tu-4.0,tv]],'#ff6a5e',1,true,true)
     }
     for(let l of landmarks){
       const [u,v]=xy(l)
@@ -217,11 +219,11 @@ function cartography(x,y,r,full,viewW,viewH){
       }
     }
     if(fringe.size>1){
-      const [fx,fy]=xy(point(990,-695))
-      box(fx-168,fy-30,336,60,'#0a172cf5',8)
-      box(fx-168,fy-30,336,4,cyan,3)
-      label('ENDLESS COAST  →',fx,fy-8,22,cyan,900,'center',true)
-      label('FRONTIER CHUNKS STREAM IN  •  24 TRACKS',fx,fy+16,11.5,white,800,'center')
+      const [fx,fy]=xy(point(wideFrontier?1155:990,-695))
+      box(fx-184,fy-31,368,62,'#0a172cf5',8)
+      box(fx-184,fy-31,368,4,cyan,3)
+      label('ENDLESS COAST  →  ∞',fx,fy-8,23,cyan,900,'center',true)
+      label('PROCEDURAL CHUNKS STREAM INFINITELY • ROADS CONNECT',fx,fy+16,10.0,white,800,'center',false,348)
     }else{
       const [ex,ey]=xy(point(840,-265))
       box(ex-64,ey-13,128,26,'#0c192ee8',5)
@@ -274,19 +276,12 @@ function worldMap(){
     clicks.push({x,y:y-15,w:322,h:37,action:()=>setDestination(d.home)})
   })
   const y=Math.max(272,143+districts.length*46)
-  label('◆  '+tracks.length+' TRACKS   •   '+races.length+' RACES',x,y+14,16,'#ff776b')
-  label('●  '+landmarks.length+' LANDMARKS   •   '+fleet.length+' CARS',x,y+44,16,white)
-  label('▲  '+islandCount(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+74,16,'#ff9c55')
-  label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+104,16,gold)
-  // Compact 16-car garage preview card inside map sidebar
-  box(x,y+126,322,68,'#15243b',6)
-  label('GARAGE  ·  '+fleet.length+' CARS / 7 CHASSIS',x+12,y+144,12,cyan,900)
-  fleet.forEach((f,i)=>{
-    const cx0=x+18+(i%8)*38,cy0=y+164+Math.floor(i/8)*19
-    circle(cx0,cy0,6.5,'#'+f.color.toString(16).padStart(6,'0'))
-    circle(cx0,cy0,2.8,'#'+f.trim.toString(16).padStart(6,'0'))
-  })
-  label(hoverPin?hoverPin.name:'Hover pin • Drag/scroll • Click GPS',x,y+214,14,muted,600)
+  label('●  '+landmarks.length+' LANDMARKS   •   '+jobs.length+' DELIVERIES',x,y+16,16,white)
+  label('▲  '+islandCount(save.built)+' / '+sites.length+' CROSSINGS OPEN',x,y+50,16,'#ff9c55')
+  label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+84,16,gold)
+  label('◆  '+tracks.length+' TRACKS  •  '+races.length+' RACES  •  '+fleet.length+' CARS',x,y+118,15,'#ff776b')
+  label('∞  INFINITE COAST  /  ROADS CONNECT',x,y+152,15,cyan,900)
+  label(hoverPin?hoverPin.name:'Hover pin • Drag/scroll • Click GPS',x,y+190,14,muted,600)
   if(mapZoom!==1||mapPanX!==0||mapPanZ!==0){
     button(x,H-132,317,38,'RESET MAP VIEW',resetMapView,'#263c57',white)
   }

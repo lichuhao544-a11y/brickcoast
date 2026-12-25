@@ -204,7 +204,7 @@ function hud(){
   if(shot==='race')trackLabel(point(0,305),'RACE YOUR BUILT BRIDGE',lime,15.8,'#0b172ceb',true)
   if(shot==='night'){
     trackLabel(point(-32,190),'SAKURA HARBOUR   /   LIT',lime,25,'#0c192eeb',true)
-    trackLabel(point(355,155),'WHEEL PARK   /   DARK','#a5bcd4',32,'#0b1424e6',true)
+    trackLabel(point(340,155),'WHEEL PARK   /   DARK','#b8cde0',46,'#0b1424e6',true)
   }
   if(site&&!shot)trackLabel(dist(actor(),site.a)<dist(actor(),site.b)?site.a:site.b,'B   BUILD '+site.type.toUpperCase()+'   /   '+site.cost+' BRICKS',gold)
   if(!shot&&clock<noticeUntil){
