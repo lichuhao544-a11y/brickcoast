@@ -274,7 +274,7 @@ async function boot(){
   requestAnimationFrame(frame)
 }
 function resize(){
-  gl.setPixelRatio(Math.min(devicePixelRatio,1.5,(shot?1680:1060)/innerWidth))
+  gl.setPixelRatio(Math.min(devicePixelRatio,1.5,(shot?1680:1000)/innerWidth))
   gl.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight
 }

@@ -193,7 +193,7 @@ function environment(q){
   const litWindows=night||dusk
   for(const l of lights)l.mat.emissive.setHex(litWindows&&save.lit[l.zone]?0xffad46:0)
   for(let b of parts){
-    const range=b.kind==='detail'?180:b.kind==='paint'?220:b.kind==='asphalt'?350:b.kind==='ground'?820:535
+    const range=b.kind==='detail'?180:b.kind==='paint'?220:b.kind==='asphalt'?350:b.kind==='ground'?820:b.kind==='ridge'?1600:535
     b.mesh.visible=dist(q,b.center)<range+b.mesh.boundingSphere.radius
   }
 }

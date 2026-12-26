@@ -60,7 +60,7 @@ function ridge(x,z,w,h,snow=true){
     let peak=(1-Math.abs(u)/w)*h*(.83+rnd()*.25)
     for(let j=0;j<peak;j+=13){
       const c=snow&&j>h*.53+rnd()*19?choice([0xfdffff,0xdceaff,0xe2ecff]):j<42?choice([0x59915c,0x74a64e,0x598558]):choice([0x687392,0x7f86a0,0x64768b])
-      block(x+u,j+3,z+(.44-j/h)*w*.66,15.4,14,w*.59+13*rnd(),c)
+      block(x+u,j+3,z+(.44-j/h)*w*.66,15.4,14,w*.59+13*rnd(),c,0,0,0,'ridge')
     }
   }
 }
