@@ -1,5 +1,5 @@
 // 120Hz fixed-tick loop, natural sinusoidal courier walk/dual-segment scarf animation, night-only headlights & reproducible ?shot=cover|map|walk|night views.
-let car,hero,wheel,marshal,aim=0,camYaw=0,dt=0,phase=0,vehicleModel
+let car,hero,wheel,aim=0,camYaw=0,dt=0,phase=0,vehicleModel
 let distanceView=0,look=0,high=false
 const icons=[],ribbons=[],flags=[],lamps=[],headBeams=[],petals=[]
 const starShape=new T.Shape()
@@ -108,13 +108,14 @@ function movingParts(){
     const slope=(heightAt({e,t:t+.005})-heightAt({e,t:t-.005}))/(.01*e.length)
     car.rotation.x=-Math.atan(slope)*Math.cos(p.yaw-e.angle)
   }
-  hero.visible=!!carPark
+  people()
+  hero.visible=!!carPark&&!me().i
+  if(carPark&&me().i)walkPilot(q)
   if(hero.visible){
     hero.position.set(q.x,heightAt(onRoad(q)),q.z)
     hero.rotation.y=q.visualYaw!==undefined?q.visualYaw:q.yaw
     animateCourier(hero,q,0)
   }
-  animateCourier(marshal,{blend:0,stride:0,speed:0,turnRate:0},1.9)
   const rotor=wheel.getObjectByName('Carousel')
   rotor.rotation.z=.056*clock+.126
   for(const r of extraRotors){r.rotation.z=rotor.rotation.z;for(let o of r.children)if(o.name.startsWith("Cabin"))o.rotation.z=-r.rotation.z}
@@ -174,11 +175,13 @@ function view(q){
     camera.fov=48;camera.position.set(-2.35,2.32,446.5)
     camera.lookAt(-1.1,1.3,434.2)
   }
-  if(shot==='race'){
-    camera.fov=50;camera.position.set(p.x-3.8,heightAt(onRoad(p))+5.0,p.z+17.2);camera.lookAt(p.x+0.8,heightAt(onRoad(p))+2.5,p.z-38)
-  }
   if(shot==='night'){
     camera.fov=54;camera.position.set(-15.2,10.5,391.2);camera.lookAt(22,6.2,315)
+  }
+  if(menu==='result'&&result.won&&!result.race){
+    const a=recipient(result.job),r=a.yaw||0
+    camera.position.set(a.x+Math.sin(r)*4,1.56,a.z+Math.cos(r)*4)
+    camera.lookAt(a.x-Math.cos(r)*1.98,.97,a.z+Math.sin(r)*1.98)
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
@@ -209,28 +212,6 @@ function stage(){
     p=driver(-2.95,450.96,-.473);p.speed=25.8;p.steer=-.27
     focus=hall;navigate()
   }
-  if(shot==='race'){
-    // Start the real Harbour Sunset Cup and advance it with the game's own 120Hz physics so all 4 cars, lap/gate HUD and timer are 100% live race state
-    const duskRace=races.find(r=>r.title==='Harbour Sunset Cup')||races[0]
-    start(duskRace,true)
-    held.add('KeyW')
-    for(let s=0;s<408;s++){
-      if(s>228)held.add('ShiftLeft')
-      const prevMenu=menu;menu=''
-      active.time+=1/120
-      const sp=spec(),hit=onRoad(p)
-      drive(p,1/120,hit&&hit.e.type!=='dirt',sp.speed,sp.grip,sp.dirt,sp.accel||1,sp.drift||1)
-      if(s>228&&nitro>0){
-        nitroOn=true;nitro=Math.max(0,nitro-(1/120)*.42)
-        p.speed=approach(p.speed,Math.max(p.speed,sp.speed*1.32),(1/120)*15)
-      }
-      updateRivals(1/120)
-      menu=prevMenu
-    }
-    held.delete('KeyW');held.delete('ShiftLeft')
-    clock=4.68+active.time
-    navigate()
-  }
   if(shot==='night'){
     night=true;dusk=false
     p=driver(-1.6,374,-.04);p.speed=21.7;p.steer=-.06;p.spin=-14
@@ -238,7 +219,7 @@ function stage(){
   }
   if(shot==='walk'){
     p=driver(-1.65,435.4,.54)
-    carPark=Object.assign(driver(-4.95,436.0,-0.86),{visualYaw:-0.86,blend:1.0,stride:1.42,speed:6.4,turnRate:.45,scarfLag:.42})
+    carPark=Object.assign(driver(-5.3,435.6,-0.86),{visualYaw:1.48,blend:1.0,stride:1.42,speed:6.4,turnRate:.45,scarfLag:.42})
     board('jobs');selected=entries.indexOf(jobs[0])
   }
   if(shot==='map'){menu='map';focus=towns[3].a;navigate()}
@@ -251,7 +232,7 @@ async function boot(){
     Roadster:bake(loaded[7]),Interceptor:bake(loaded[8]),Snowcat:bake(loaded[9]),Buggy:bake(loaded[10])
   })
   hero=prepareRig(bake(loaded[1]));scene.add(hero)
-  marshal=prepareRig(place(hero.clone(),5.15,444.83,1,1.56))
+
   place(bake(loaded[2]),-47,189,.91,.16);obstacle(-47,189,16,16)
   wheel=place(bake(loaded[3]),83,184,.78,-.23);obstacle(83,184,50,15)
   place(bake(loaded[4]),148,193,1.04);obstacle(148,193,15,15)
@@ -272,7 +253,7 @@ async function boot(){
   stage()
   harbourArt();headlands();districtArt({clock:loaded[2],wheel:loaded[3],beacon:loaded[4]});populateVerge()
   for(const e of edges)if(!e.key)pave(e)
-  commitBlocks()
+  dressTown();commitBlocks();streets()
   for(const e of sites)makeSpan(e)
   pickups.forEach(icon);roadArrows();spawnPetals();installAmbientLife();installLights()
   if(streamEnabled){
@@ -293,7 +274,7 @@ async function boot(){
   requestAnimationFrame(frame)
 }
 function resize(){
-  gl.setPixelRatio(Math.min(devicePixelRatio,1.5,1680/innerWidth))
+  gl.setPixelRatio(Math.min(devicePixelRatio,1.5,(shot?1680:1060)/innerWidth))
   gl.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight
 }

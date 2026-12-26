@@ -1,9 +1,10 @@
 // Race-only AI brick rivals (3 opponents per race; zero free-roam NPC traffic), legal road/detour routing by real day/night passability, ground guard & unified common-gate standings.
 const rivals=[]
-const rivalPalette=[4,3,8,5,9,11,6,13]
+
 function clearRivals(){
   for(const rv of rivals){
-    scene.remove(rv.mesh,rv.shade)
+    scene.remove(rv.mesh,rv.shade);rv.shade.material.dispose()
+    for(const m of rv.paints.values())m.dispose()
   }
   rivals.length=0
 }
@@ -34,9 +35,9 @@ function spawnRivals(job,fullPath){
   const startYaw=Math.atan2(p0.x-p1.x,p0.z-p1.z)
   const rightX=Math.cos(startYaw),rightZ=-Math.sin(startYaw)
   const fwdX=-Math.sin(startYaw),fwdZ=-Math.cos(startYaw)
-  const chosen=rivalPalette.filter(idx=>idx!==save.vehicle&&idx<collection.length)
+  const chosen=grid(job)
   for(let i=0;i<countR;i++){
-    const carIdx=chosen[i%chosen.length]
+    const pilot=chosen[i],carIdx=pilot.car
     const mesh=chassis(collection[carIdx].clone())
     scene.add(mesh)
     const shade=shadowStamp(4.7,7.5)
@@ -51,7 +52,7 @@ function spawnRivals(job,fullPath){
     const pace=(spec().speed||28)*[.75,.83,.90][i%3]
     const flatPath=segs.flatMap((s,idx)=>idx?s.slice(1):s)
     rivals.push({
-      name:fleet[carIdx].name,mesh,shade,state,
+      pilot,paints:paintPilot(mesh,pilot),name:pilot.name,mesh,shade,state,
       path:flatPath,segments:segs,gate:1,subIdx:1,
       lap:1,laps:job.laps||1,speedCap:pace,laneOffset:side*1.5,
       finished:false,finishTime:0
@@ -161,13 +162,13 @@ function raceStandings(playerFinished=false){
   if(!active||!active.race)return []
   const gates=active.path
   const list=[{
-    name:spec().name+' (YOU)',you:true,
+    pilot:me(),name:me().name+' (YOU)',you:true,
     finished:!!playerFinished,finishTime:playerFinished?active.time:Infinity,
     progress:playerFinished?1e6:commonGateProgress(active.lap,active.index,p,gates)
   }]
   for(const rv of rivals){
     list.push({
-      name:rv.name,you:false,
+      pilot:rv.pilot,name:rv.name,you:false,
       finished:!!rv.finished,finishTime:rv.finished?rv.finishTime:Infinity,
       progress:rv.finished?1e6:commonGateProgress(rv.lap,rv.gate,rv.state,gates)
     })

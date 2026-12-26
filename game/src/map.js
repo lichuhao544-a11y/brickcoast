@@ -17,7 +17,7 @@ addEventListener('pointermove',e=>{
     return
   }
   if(m.x>W-390){hoverPin=null;return}
-  const wp=screenToWorld(m),pin=closest(wp,landmarks)
+  const wp=screenToWorld(m),pin=closest(wp,[...locals,...visitors,...landmarks])
   hoverPin=dist(pin,wp)<24/mapZoom?pin:null
 })
 addEventListener('wheel',e=>{
@@ -201,6 +201,13 @@ function cartography(x,y,r,full,viewW,viewH){
       circle(u,v,4.6,ink);circle(u,v,2.6,white)
       if(l===hoverPin)circle(u,v,9,gold,2.5)
     }
+    for(const a of [...locals,...visitors]){
+      if(a===visitors[me().i])continue
+      let [u,v]=xy(a),color=a.tag?pink:cyan
+      if(a.tag)u+=14
+      circle(u,v,7,ink)
+      circle(u,v-2,2.5,color);box(u-4,v+1,8,3,color,2)
+    }
     for(const d of districts){
       const [u,w0]=xy(d.center),i=districts.indexOf(d),v=w0+(i===0?0:20)
       const w=multiFrontier?126:146
@@ -281,9 +288,10 @@ function worldMap(){
   label('★  '+islandCount(save.stars)+' / '+starTotal()+' STARS',x,y+84,16,gold)
   label('◆  '+tracks.length+' TRACKS  •  '+races.length+' RACES  •  '+fleet.length+' CARS',x,y+118,15,'#ff776b')
   label('∞  INFINITE COAST  /  ROADS CONNECT',x,y+152,15,cyan,900)
-  label(hoverPin?hoverPin.name:'Hover pin • Drag/scroll • Click GPS',x,y+190,14,muted,600)
+  label('●  26 LOCALS',x,y+185,15,cyan)
+  label('●  12 DRIVERS',x+157,y+185,15,pink)
   if(mapZoom!==1||mapPanX!==0||mapPanZ!==0){
-    button(x,H-132,317,38,'RESET MAP VIEW',resetMapView,'#263c57',white)
+    button(x,H-117,317,34,'RESET MAP VIEW',resetMapView,'#263c57',white)
   }
   button(x,H-76,317,46,'M    RETURN TO COAST',()=>menu='')
 }

@@ -38,6 +38,7 @@ const sea=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.ShaderMaterial({
  float harborGlow=max(dark,sunset*.65)*gx*gx*gy*(.30+.22*sin(p.y*.9+time*2.2+w3*2.4));
  vec3 specCol=mix(vec3(1.,.95,.80),vec3(1.,.72,.36),sunset);
  col+=specCol*spec*1.35+vec3(.82,.98,1.)*(crest+foam)+vec3(1.,.64,.24)*harborGlow;
+ col*=.96+.04*sin(p.x*.016+time*.16+sin(p.y*.023));
  gl_FragColor=vec4(col,1.);
  }`
 }))
@@ -63,7 +64,7 @@ function ridge(x,z,w,h,snow=true){
     }
   }
 }
-function balloon(x,y,z,k){
+function balloon(x,y,z,k,block){
   const paints=[0xeb452a,0xffc734,0xf46f32,0xffec9b]
   for(let j=0;j<8;j++){
     let r=[.29,.49,.68,.87,1,1,.82,.53][j]*k

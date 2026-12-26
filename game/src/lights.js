@@ -18,7 +18,7 @@ function shadowStamp(w,l){
   scene.add(shadow)
   return shadow
 }
-const carShade=shadowStamp(4.86,7.8),footShade=shadowStamp(1.32,1.06),marshalShade=shadowStamp(1.32,1.06)
+const carShade=shadowStamp(4.86,7.8),footShade=shadowStamp(1.32,1.06)
 function glow(parent,x,y,z,color,size,opacity){
   const sp=new T.Sprite(new T.SpriteMaterial({map:haze,color,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false}))
   sp.position.set(x,y,z);sp.scale.setScalar(size)
@@ -115,7 +115,7 @@ function closestDistrict(q){
 }
 function animateLights(){
   const pos=actor()
-  for(const [shade,q] of [[carShade,p],[footShade,pos],[marshalShade,marshal.position]]){
+  for(const [shade,q] of [[carShade,p],[footShade,pos]]){
     const e=onRoad(q),h=heightAt(e)
     shade.position.set(q.x,h+.085,q.z);shade.rotation.set(-Math.PI/2,q.yaw||0,0,'YXZ')
     if(e?.e.key)shade.visible=false

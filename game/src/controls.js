@@ -16,7 +16,7 @@ function restartAt(startNode,next){
 }
 function replay(r){
   const {job,race}=r
-  const path=race?racePathFor(job):[job.from,job.to]
+  const path=race?racePathFor(job).path:[job.from,job.to]
   restartAt(path[0],path[1])
   start(job,race)
 }
@@ -44,6 +44,7 @@ function command(code){
   if(code==='KeyG'&&typeof chooseCar==='function'&&!active)return board('garage')
   if(menu){
     if(menu==='garage'){
+      if(code==='KeyQ'||code==='KeyE')return choosePilot(code==='KeyQ'?-1:1)
       const d=code==='ArrowRight'||code==='KeyD'?1:code==='ArrowLeft'||code==='KeyA'?-1:code==='ArrowDown'||code==='KeyS'?2:code==='ArrowUp'||code==='KeyW'?-2:0
       if(d)selected=(selected+d+fleet.length)%fleet.length
       return
@@ -53,7 +54,7 @@ function command(code){
     if(n)selected=(selected+dir+n)%n
     return
   }
-  if(code==='KeyE')toggleWalk()
+  if(code==='KeyE')talk()
   if(code==='KeyB')build()
   if(code==='KeyV')high=!high
   if(code==='KeyR'){

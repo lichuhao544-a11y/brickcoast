@@ -1,5 +1,15 @@
 // Modular seaside houses, 6 district tree palettes, rotating windmills, terraced gardens & Sakura Harbour skyline assembly.
 function tree(x,z,k=1,style=0,y=0){
+  if(x>680&&style===5){
+    for(let i=0;i<4;i++)rnd() // preserve the original tree palette draws
+    block(x,y+2.4*k,z,k,4.8*k,k,0x429268)
+    for(let s of [-1,1]){
+      block(x+s*k,y+2*k,z,k,.7*k,k,0x61a350)
+      block(x+s*k,y+(2.8+.35*s)*k,z,.65*k,1.6*k,.7*k,0x429268)
+    }
+    if(!y)obstacle(x,z,k*.9,k*.9)
+    return
+  }
   const leaves=[
     [0xf06085,0xff99b2,0xffb9ca,0xef6b9a,0xff91ac],
     [0x4f9a50,0x70ad42,0x2f7454,0x93bd35],
@@ -82,7 +92,7 @@ function windmill(x,z,h){
 function harbourArt(){
   island()
   ridge(-117,-659,331,286);ridge(189,-754,346,227);ridge(-603,-567,226,144,false)
-  balloon(36,60,131,9);balloon(-105,53,157,7);balloon(256,133,-178,14)
+  airship(36,60,131,9);airship(-105,53,157,7);airship(256,133,-178,14)
   windmill(-133,155,37);windmill(-166,152,29)
   sail(44,298,5.1);sail(-79,343,4.6)
   for(let s of [-1,1]){

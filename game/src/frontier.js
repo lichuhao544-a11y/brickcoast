@@ -82,7 +82,7 @@ function createCell(i,j){
   zone=id
   for(let a=-150;a<=150;a+=20)for(let b=-150;b<=150;b+=20){
     if(water.some(w=>inside(point(x+a,z+b),w)))continue
-    const color=[0x9ecf55,0x91c754,0xc1b442,0xe9efff,0x59b882,0x79c876][style]
+    const color=[0x9ecf55,0x91c754,0xc1b442,0xe9efff,0x59b882,0xf5ce85][style]
     block(x+a,-2.68,z+b,20,5.12,20,color,0,0,0,'ground')
   }
   // Every lot uses a coordinate seed, including its facade, height, and tree canopy.
@@ -101,7 +101,7 @@ function createCell(i,j){
     const high=style===3?6:2+Math.floor(roll()*3)
     for(let layer=0;layer<high;layer++){
       const w=37-layer*4.8
-      block(q.x,layer*3+.92,q.z,w,3.3,w,style===3?0xdeeafa:layer%2?0x7ea345:0x91b442)
+      block(q.x,layer*3+.92,q.z,w,3.3,w,style===3?0xdeeafa:style===5?0xd99654:layer%2?0x7ea345:0x91b442)
     }
     obstacle(q.x,q.z,37,37)
     tree(q.x,q.z,1.31,style,high*3-.46)

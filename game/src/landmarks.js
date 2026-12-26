@@ -54,7 +54,7 @@ function districtArt(assets){
     landmarks.push({name,x,z,district:id})
     if(kind==='house')house(x,z,2+id%3,0,id,1.32)
     else if(kind==='mill')windmill(x,z,34)
-    else if(kind==='balloon')balloon(x,62,z,11)
+    else if(kind==='balloon')airship(x,62,z,11)
     else if(kind==='falls')waterfall(x,z)
     else if(kind==='tower'){
       house(x,z,5,0,id,1.25)

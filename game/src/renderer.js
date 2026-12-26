@@ -1,4 +1,4 @@
-// WebGL renderer (67+ FPS day / 84+ FPS night on Intel UHD), ACES tone mapping, 1536px soft sun shadows, targeted PMREM car reflections & bevel-shaded instanced bricks.
+// WebGL renderer (district LOD), ACES tone mapping, 1024px soft sun shadows, targeted PMREM car reflections & bevel-shaded instanced bricks.
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.16,1750)
 const canvas=document.querySelector('#track')
 const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
@@ -10,7 +10,7 @@ gl.outputColorSpace=T.SRGBColorSpace
 const hemi=new T.HemisphereLight(0xf6f9ff,0x738ec4,1.52)
 const sun=new T.DirectionalLight(0xffe0b2,2.75)
 sun.castShadow=true
-sun.shadow.mapSize.set(1536,1536)
+sun.shadow.mapSize.set(1024,1024)
 Object.assign(sun.shadow.camera,{left:-52,right:52,top:52,bottom:-52,near:18,far:230})
 sun.shadow.normalBias=.03
 sun.shadow.bias=-.00024
@@ -157,7 +157,16 @@ function bake(root){
   }
   return root
 }
+// Slow cloud shadows on the tiled ground.
+const drift={value:0}
+groundMat.onBeforeCompile=s=>{
+  s.uniforms.drift=drift
+  s.vertexShader='uniform float drift;\n'+s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+    vec2 p=(instanceMatrix*vec4(position,1.)).xz;
+    vColor*=1.-.14*smoothstep(1.15,1.8,sin(.033*p.x+drift)+cos(p.y*.058+sin(p.x*.05+drift)));`)
+}
 function environment(q){
+  drift.value=clock*.16
   const dark=night?1:0,sunset=dusk?1:0
   const envKey=night?'night':dusk?'dusk':'day'
   sky.position.copy(camera.position)
@@ -184,7 +193,7 @@ function environment(q){
   const litWindows=night||dusk
   for(const l of lights)l.mat.emissive.setHex(litWindows&&save.lit[l.zone]?0xffad46:0)
   for(let b of parts){
-    const range=b.kind==='detail'?235:b.kind==='paint'?410:1010
+    const range=b.kind==='detail'?180:b.kind==='paint'?220:b.kind==='asphalt'?350:b.kind==='ground'?820:535
     b.mesh.visible=dist(q,b.center)<range+b.mesh.boundingSphere.radius
   }
 }

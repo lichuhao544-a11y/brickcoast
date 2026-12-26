@@ -90,6 +90,7 @@ function prepareGarage(models){
 function equip(i){
   if(car)scene.remove(car)
   car=collection[i];scene.add(car);save.vehicle=i
+  stripe()
   for(let lamp of lamps)car.add(lamp,lamp.target)
   if(typeof headBeams!=='undefined')for(let beam of headBeams)car.add(beam)
 }
@@ -147,6 +148,7 @@ function garage(){
     label(badge,gx+180,gy+50,10,selected===i?ink:open?cyan:'#ff9850',900,'right')
     clicks.push({x:gx,y:gy,w:192,h:66,action:()=>selected=i})
   })
+  pilotPanel()
   label('← ↑ ↓ →  Browse 16 cars     Esc  Back',24,H-28,13,muted)
   const rx=466
   label(v.name.toUpperCase(),rx,46,42,white,900,'left',true)

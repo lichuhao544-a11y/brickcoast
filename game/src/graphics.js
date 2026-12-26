@@ -88,7 +88,7 @@ function energyGauge(x,y,title,key,val,locked,activeNow,accent){
   if(w>1)box(x+11,y+26,w,8,locked?pink:activeNow?'#7dfffa':accent,4)
 }
 function banner(){
-  const title=[districts.length+' DISTRICTS',landmarks.length+' LANDMARKS',starTotal()+' STARS',jobs.length+' DELIVERIES',sites.length+' BUILD SITES','INFINITE COAST']
+  const title=[districts.length+' DISTRICTS',landmarks.length+' LANDMARKS',starTotal()+' STARS',jobs.length+' DELIVERIES',(drivers.length+locals.length)+' CHARACTERS','INFINITE COAST']
   box(0,H-48,W,48,ink)
   label(title.join('   /   '),W/2,H-23,18,white,900,'center',true,W-36)
 }

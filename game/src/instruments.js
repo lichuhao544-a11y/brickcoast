@@ -40,6 +40,12 @@ function missionBoard(){
     const bestRank=save.trophies?.['race'+idx]
     label('BEST   '+(best?formatTime(best):'—')+(bestRank?'   ·   '+ordinal(bestRank):''),x+20,y+282,16,bestRank?trophyColor(bestRank):white)
   }
+  if(race)lineup(job)
+  else{
+    const a=recipient(job)
+    portrait(a,x+41,y+314,32)
+    label('TO   /   '+a.name+'  •  '+a.role,x+65,y+315,14,cyan)
+  }
   const btnText=race?'ENTER   /   START RACE':(dist(actor(),n)<12?'ENTER   /   START':'ENTER   /   GPS TO START   '+Math.round(dist(actor(),n))+' m')
   button(x+20,y+336,bw-40,46,btnText,enter)
   label('←   SELECT EVENT   →      ESC   CLOSE',x+bw/2,y+408,12,muted,900,'center')
@@ -54,16 +60,23 @@ function results(){
   label(formatTime(time),W/2,y+134,46,white,900,'center',true)
   if(race&&standings&&standings.length){
     // Visual 3-step podium + full 4-car standings
-    const py=y+266
-    const steps=[[2,W/2-125,62,'#c6d8ec'],[1,W/2,84,gold],[3,W/2+125,50,'#e39052']]
+    const py=y+279
+    const steps=[[2,W/2-125,54,'#c6d8ec'],[1,W/2,67,gold],[3,W/2+125,50,'#e39052']]
     for(const [pos,px,ph,col] of steps){
       const entry=standings[pos-1]
+      portrait(entry.pilot,px,py-ph-31,32,true)
       box(px-54,py-ph,108,ph,entry?.you?'#24466b':'#182a44',6)
       box(px-54,py-ph,108,5,col,3)
       label(ordinal(pos),px,py-ph+18,15,col,900,'center')
       if(entry)label(entry.name,px,py-13,11,entry.you?lime:white,800,'center',false,98)
     }
-    if(standings[3])label('4TH  '+standings[3].name,W/2,py+22,13,muted,800,'center')
+    if(standings[3])label('4TH  '+standings[3].name,W/2,py+16,13,muted,800,'center')
+  }
+  if(!race&&won){
+    const a=recipient(job)
+    box(x+55,y+183,470,98,ink,7)
+    faceRow(a,x+73,y+211,420,a.role)
+    label('Thanks for the '+job.cargo.toLowerCase()+'!  '+a.line,x+72,y+257,16,white,800,'left',false,432)
   }
   const note=unlockedCar?'NEW CAR UNLOCKED: '+unlockedCar.toUpperCase()+'!':newLight?(job.outer?'Outpost':districts[job.district].name)+' lights up • new stars revealed':result.reward?result.reward:previous?'Previous best   '+formatTime(previous):won?'Personal best':'Try another route'
   label(note,W/2,y+324,17,unlockedCar?lime:cyan,800,'center',false,540)
@@ -156,8 +169,8 @@ function hud(){
   if(menu==='map')return worldMap()
   if(menu!=='garage')stats()
   if(menu==='jobs'||menu==='races'){
+    if(menu==='jobs')speech()
     if(shot==='walk'){
-      trackLabel(point(-3.35,435.6),'ON FOOT  •  E RETURN TO CAR',lime,2.18,'#0b172ceb',true)
       banner()
     }
     missionBoard();return
@@ -185,7 +198,14 @@ function hud(){
       label(formatTime(limit-time),158,140,28,limit-time<10?pink:lime,900,'left',true)
       label('LAP '+lap+' / '+laps+'   •   GATE '+index+' / '+(path.length-1),158,168,12,white,800)
       label(Math.round(dist(actor(),to))+' m TO GATE   •   3 RIVALS',38,194,12,muted,800)
-      if(shot!=='race')waypointLabel(to,'GATE '+index,lime)
+      st.standings.forEach((r,i)=>{
+        const x=W-217,y=90+i*43
+        box(x,y,192,40,r.you?'#22446d':'#101c30ed',5)
+        portrait(r.pilot,x+53,y+20,34)
+        label(i+1,x+14,y+21,18,trophyColor(i+1))
+        label(r.name,x+78,y+20,15,r.you?lime:white,800,'left',false,106)
+      })
+      waypointLabel(to,'GATE '+index,lime)
     }else{
       box(24,86,275,108,'#101c30e8',6)
       label(job.title,38,109,18)
@@ -201,12 +221,12 @@ function hud(){
     label(carPark?'E   Return within 5 m  •  J   Jobs':nearWorld()?'J   Orders     F   Return GPS':'WASD   Drive     SPACE   Drift',38,134,14,white,800,'left',false,258)
   }
   if(shot==='cover'&&passable(crossing))trackLabel(point(0,438),'BRIDGE BUILT  /  '+crossing.cost+' BRICKS',lime,4.8,ink,true)
-  if(shot==='race')trackLabel(point(0,305),'RACE YOUR BUILT BRIDGE',lime,15.8,'#0b172ceb',true)
+  if(!shot)speech()
   if(shot==='night'){
     trackLabel(point(-32,190),'SAKURA HARBOUR   /   LIT',lime,25,'#0c192eeb',true)
     trackLabel(point(340,155),'WHEEL PARK   /   DARK','#b8cde0',46,'#0b1424e6',true)
   }
-  if(site&&!shot)trackLabel(dist(actor(),site.a)<dist(actor(),site.b)?site.a:site.b,'B   BUILD '+site.type.toUpperCase()+'   /   '+site.cost+' BRICKS',gold)
+  if(site&&!shot&&!neighbour())trackLabel(dist(actor(),site.a)<dist(actor(),site.b)?site.a:site.b,'B   BUILD '+site.type.toUpperCase()+'   /   '+site.cost+' BRICKS',gold)
   if(!shot&&clock<noticeUntil){
     box(W/2-182,H-127,364,42,ink,6)
     label(notice,W/2,H-105,17,lime,900,'center',false,340)
