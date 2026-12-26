@@ -8,7 +8,7 @@ districts.push({name:'Sakura Harbour',color:'#ff7495',home:depot,center:point(-6
 jobs.push({title:'The first light',from:depot,to:hall,district:0,cargo:'Lanterns',site:crossing})
 races.push({title:'Port circuit',path:[quay,docks,market,northPier,quay],district:0,type:'Circuit',site:crossing})
 function pickup(p,kind,district,index,hidden=false){
-  pickups.push({...p,kind,district,id:kind+district+'-'+index,hidden})
+ pickups.push({...p,kind,district,id:kind+district+'-'+index,hidden})
 }
 for(let i=0;i<5;i++)pickup(point(0,553-i*23),'brick',0,i)
 for(let i=0;i<10;i++)pickup(between(coast[1+i%5].a,coast[1+i%5].b,i<5?.32:.69),'star',0,i)

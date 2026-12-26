@@ -14,7 +14,7 @@ Serve **game/** with any static HTTP server, for example `python -m http.server 
 | Shift | Nitro boost (car) or sprint on foot (recharges on release) |
 | Space + steer | Drift and release for a boost |
 | E / B | Exit, ask a nearby local for a tip or return within 5 m / build at a marked gap |
-| J / T | Browse timed deliveries / checkpoint races |
+| J / K / T | Browse 60 timed deliveries / 24 open-world quests / 54 races (C for 3-race Coast Cup) |
 | M | Map, drag to pan, scroll to zoom, click to route |
 | G | Garage, Q/E to change driver, left/right to browse cars, Enter to drive |
 | F | Set GPS for the east causeway or the trip back |
@@ -25,9 +25,9 @@ Serve **game/** with any static HTTP server, for example `python -m http.server 
 
 ## The island and the east coast
 
-Six districts have 48 named places, 120 stars, 36 timed deliveries, 12 build sites, 24 named tracks (18 on the island and 6 across the streaming east coast), 36 multi-rival races (Sprint, 2-3 lap Circuit, Time Trial, Bridge Shortcut, Dusk and Night) and 16 unlockable cars across 7 original Blender chassis. The 4.03 km Coastline GP visits 22 gates. The first local parcel lights the district. More deliveries and race trophies open bonus events, 16 vehicle finishes and courier medals. A dark district hides its shortcuts after sundown. An illuminated crossing and your explored stars survive a reload.
+Six core districts plus two offshore themed islands (Onsen Ridge and Dune Oasis) form 8 districts with 72 named landmarks, 160 stars, 60 timed deliveries, 24 open-world quests (NPC errands, landmark photo challenges and NPC-funded bridge commissions), 16 build sites, 36 named tracks, 54 multi-rival races with 3-race Coast Cup championships, 16 unlockable cars across 7 original Blender chassis, 18 rival drivers and 48 named residents across 330+ lively street spots. The 4.03 km Coastline GP visits 22 gates. The first local parcel lights the district. More deliveries, quests and race trophies open bonus events, 16 vehicle finishes and courier medals. A dark district hides its shortcuts after sundown. An illuminated crossing and your explored stars survive a reload.
 
-Meet 26 locals at the delivery stops. Step out beside a neighbour, read their greeting, then press E to ask for directions. The harbour gets busier when the lights return. Four of the 12 drivers are available at the start. Every ten island stars unlock another. Pick a driver in the garage to change your livery and race the others. The models, portraits, dogs, boats and harbour details are built by the original scripts in game/src.
+Meet 48 locals at the delivery stops across all 8 districts. Step out beside a neighbour, read their greeting, then press E to accept an open-world quest or ask for directions. The harbour gets busier when the lights return. Four of the 18 drivers are available at the start. Every ten island stars unlock another. Pick a driver in the garage to change your livery and race the others. The models, portraits, dogs, boats and harbour details are built by the original scripts in game/src.
 
 Follow the eastern road past Beacon Bay for a streaming wilderness. At the next outpost press J for local jobs or T for frontier races. Road exits use shared world coordinates. Only the changes you make persist. The HUD totals describe the island. The garage also accepts stars and race wins from the frontier.
 
